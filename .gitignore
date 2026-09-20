@@ -1,0 +1,24 @@
+﻿*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+build/
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+# Release signing material is never committed.
+keystore.properties
+*.jks
+
+# Scratch files used by adb-driven test runs.
+/_ui.xml
+/_t*.png
+
+# Built-in model packs are ~690 MB of build inputs, not source. See the README beside them.
+app/src/main/assets/packs/*/
+!app/src/main/assets/packs/README.md
+
+# Build outputs handed to people, not sources: two APKs and the pack archives.
+dist/

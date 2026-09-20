@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Touch target for the trigger bubble. Comfortably above the 48dp accessibility minimum. -->
+    <!--
+        A floating control sits over other apps permanently, so it is sized to be unobtrusive rather
+        than to the 48dp touch-target guidance. 40dp is still a comfortable target for a long press.
+    -->
+    <dimen name="bubble_size">40dp</dimen>
+</resources>

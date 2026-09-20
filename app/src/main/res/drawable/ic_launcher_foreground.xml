@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    A lens over a screen: two brackets framing a scanning line, and a ring inside them.
+
+    Kept to flat shapes and one accent colour. The launcher draws this at 48 dp, where a detailed mark
+    turns to mud, and the adaptive-icon safe zone clips anything within 18 dp of the edge.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- The screen: four brackets, leaving the middle open for the lens. -->
+    <path
+        android:fillColor="#3BE0CE"
+        android:pathData="M32,30h-6a4,4 0 0 0 -4,4v6h5v-5h5z" />
+    <path
+        android:fillColor="#3BE0CE"
+        android:pathData="M76,30h6a4,4 0 0 1 4,4v6h-5v-5h-5z" />
+    <path
+        android:fillColor="#3BE0CE"
+        android:pathData="M32,78h-6a4,4 0 0 1 -4,-4v-6h5v5h5z" />
+    <path
+        android:fillColor="#3BE0CE"
+        android:pathData="M76,78h6a4,4 0 0 0 4,-4v-6h-5v5h-5z" />
+
+    <!-- The lens. -->
+    <path
+        android:fillColor="#3BE0CE"
+        android:pathData="M54,40a14,14 0 1 0 0.01,0zM54,47a7,7 0 1 1 -0.01,0z" />
+
+    <!-- The scan line. -->
+    <path
+        android:fillColor="#8B7CFF"
+        android:pathData="M36,52.5h10v3h-10z" />
+    <path
+        android:fillColor="#8B7CFF"
+        android:pathData="M62,52.5h10v3h-10z" />
+</vector>

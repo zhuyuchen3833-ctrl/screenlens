@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Source of truth is English (brief hard constraint 5). Translations live in values-<locale>/.
+-->
+<resources>
+    <string name="app_name">ScreenLens</string>
+    <string name="header_tagline">Read, translate and answer what is on screen</string>
+
+    <!-- Setup -->
+    <string name="section_setup">Getting ready</string>
+    <string name="setup_progress">%1$d of %2$d steps done</string>
+    <string name="perm_overlay">Display over other apps</string>
+    <string name="perm_accessibility_enabled">Accessibility service enabled</string>
+    <string name="perm_accessibility_running">Accessibility service running</string>
+    <string name="perm_notifications">Notifications</string>
+    <string name="perm_grant">Grant</string>
+    <string name="open_overlay_settings">Open overlay settings</string>
+    <string name="open_accessibility_settings">Open accessibility settings</string>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="accessibility_dead">The service is enabled but not running. The system has probably killed it; toggle it off and on again in accessibility settings.</string>
+
+    <!-- Trigger mode -->
+    <string name="section_mode">How should ScreenLens work?</string>
+    <string name="mode_manual_label">Self-directed</string>
+    <string name="mode_manual_desc">Nothing happens until you ask. Long-press the bubble to read and translate the screen once. Lowest battery cost.</string>
+    <string name="mode_realtime_label">Real-time</string>
+    <string name="mode_realtime_desc">Keeps looking at the screen, notices when text changes, and translates what changed. Costs battery and heat, and sends more requests to your AI endpoint.</string>
+    <string name="mode_use">Use this</string>
+    <string name="mode_current">Current mode: %1$s</string>
+    <string name="mode_fps">Target rate</string>
+    <string name="mode_fps_value">%1$d fps</string>
+    <string name="mode_rate_note">The rate is a target, not a promise: the loop waits for each frame to finish, so capture and recognition speed decide what actually happens.</string>
+    <string name="realtime_start">Start real-time</string>
+    <string name="realtime_stop">Stop real-time</string>
+    <string name="realtime_running">Running — a notification stays visible.</string>
+    <string name="realtime_not_running">Not running.</string>
+    <string name="measured_title">Measured, not targeted</string>
+    <string name="measured_loop">Loop rate: %1$s fps over %2$d passes</string>
+    <string name="measured_useful">Produced a recognition: %1$s fps (%2$d passes)</string>
+    <string name="measured_frame">Last pass %1$d ms, average %2$d ms</string>
+    <string name="measured_change">Last change covered %1$d%% of the frame, %2$d text blocks</string>
+    <string name="warning_title">Before real-time mode</string>
+    <string name="warning_body">Real-time mode looks at the screen continuously, which costs battery and makes the phone warm.\n\nIt is not live subtitling. Each pass needs a screenshot and text recognition, so the achievable rate is far below the 5 fps ceiling — you will see the measured number while it runs.\n\nIt also sends more to your AI endpoint than manual use would.\n\nA notification stays visible the whole time, and you can stop it at any point.</string>
+    <string name="warning_confirm">I understand</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Bubble -->
+    <string name="section_bubble">The trigger bubble</string>
+    <string name="bubble_start">Start bubble</string>
+    <string name="bubble_stop">Stop bubble</string>
+    <string name="engine_choice_label">Translation engine</string>
+    <string name="engine_online">Online AI</string>
+    <string name="engine_offline">Offline pack</string>
+    <string name="engine_offline_none">No offline pack is installed yet, so the offline engine has nothing to run.</string>
+    <string name="engine_offline_pick">Which pack?</string>
+    <string name="inplace_label">Replace the text on screen</string>
+    <string name="inplace_note">When on, a long-press paints the translation over the original text instead of showing a card, and it is removed as soon as you switch to another app. Slivers of the original can remain visible at the edges.</string>
+    <string name="inplace_clear">Clear the on-screen translation</string>
+    <string name="bubble_hint">Long-press the bubble for 400 ms to read the screen. Drag it to move; it snaps to the nearest edge and does not steal touches outside itself.</string>
+
+    <!-- Capture and recognition -->
+    <string name="section_read">Reading the screen</string>
+    <string name="capture_attempts">Screenshots taken: %1$d</string>
+    <string name="capture_none">No screenshot yet.</string>
+    <string name="capture_dims">%1$d x %2$d px (downscaled from %3$d x %4$d)</string>
+    <string name="capture_dims_plain">%1$d x %2$d px</string>
+    <string name="capture_meta">source: %1$s    %2$d ms</string>
+    <string name="ocr_attempts">Recognitions run: %1$d</string>
+    <string name="ocr_summary">%1$d blocks    engine: %2$s    %3$d ms</string>
+    <string name="ocr_none">No recognition yet. Long-press the bubble, or start real-time mode.</string>
+    <string name="ocr_no_text">No text was found in that image.</string>
+    <string name="ocr_more">... and %1$d more blocks</string>
+    <string name="failed_with_reason">Failed (%1$s)</string>
+
+    <!-- Translation -->
+    <string name="section_translate">Online translation</string>
+    <string name="translate_desc">Any OpenAI-compatible endpoint. The key is stored only on this device and is never written into the app or the repository.</string>
+    <string name="label_base_url">Base URL, e.g. https://api.deepseek.com/v1</string>
+    <string name="label_model">Model</string>
+    <string name="label_api_key">API key</string>
+    <string name="label_api_key_stored">API key (one is already stored)</string>
+    <string name="label_target_language">Target language, e.g. zh or en</string>
+    <string name="action_save">Save</string>
+    <string name="action_translate_last">Translate the recognised text</string>
+    <string name="translation_cache">Last request sent %1$d characters upstream; the cache holds %2$d entries</string>
+    <string name="translation_streaming">Streaming:</string>
+    <string name="translation_result">Translation [%1$s / %2$s]  %3$d ms</string>
+
+    <!-- Auto answer -->
+    <string name="section_answer">Auto-answer questions</string>
+    <string name="answer_desc">A separate pass that asks the model to answer any question it finds, rather than translate it. Off by default and independent of translation.</string>
+    <string name="answer_enabled">Enabled</string>
+    <string name="answer_disabled">Disabled</string>
+    <string name="answer_needs_online">Disabled because the online engine is not configured. Answering needs a third-party endpoint; there is no offline answer engine.</string>
+    <string name="action_detect">Check for a question</string>
+    <string name="action_answer_now">Answer now</string>
+    <string name="question_is">Looks like a question — confidence %1$d%%</string>
+    <string name="question_is_not">Does not look like a question</string>
+    <string name="answer_busy">Request in flight…</string>
+    <string name="answer_source_title">The text that was sent</string>
+    <string name="answer_result_title">AI-generated answer — %1$s  %2$d ms</string>
+    <string name="answer_caveat">(may be wrong; verify it)</string>
+    <string name="action_explain_more">Explain more</string>
+    <string name="action_why">Why?</string>
+    <string name="answer_requests">Requests sent: %1$d   (at most 6 per minute, one per unique text)</string>
+    <string name="privacy_title">Before you turn this on</string>
+    <string name="privacy_body">When this is on, the text recognised on your screen — the question and the surrounding text the model is given — is sent to the endpoint you configured: %1$s\n\nThat endpoint is a third party, not this app.\n\nScreen content can contain messages, ID numbers, grades or medical information.\n\nThis feature is for study and reference. You are responsible for complying with the rules of whatever app you are reading, and answers are AI-generated and can be wrong.\n\nIt is never enabled silently, and you can switch it off at any time.</string>
+    <string name="privacy_confirm">I understand, enable it</string>
+
+    <!-- Packs -->
+    <string name="section_packs">Offline model packs</string>
+    <string name="packs_desc">Resumable, checksum-verified downloads. Nothing counts as installed until every file matches the SHA-256 in the catalogue.</string>
+    <string name="action_load_catalog">Load catalogue</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_download">Download</string>
+    <string name="action_delete">Delete</string>
+    <string name="pack_size">%1$s MB</string>
+    <string name="pack_partial">partial file on disk: %1$s MB, resumable</string>
+    <string name="pack_progress">%1$d%%   %2$s / %3$s MB</string>
+
+    <!-- History -->
+    <string name="section_history">History</string>
+    <string name="history_desc">%1$d saved results, kept on this device only.</string>
+    <string name="history_search">Search the saved text</string>
+    <string name="history_empty">Nothing saved yet.</string>
+    <string name="history_online">[sent online — %1$s]  %2$s</string>
+    <string name="history_local">[on device — %1$s]  %2$s</string>
+    <string name="history_star">Star</string>
+    <string name="history_unstar">Unstar</string>
+    <string name="history_delete">Delete</string>
+    <string name="history_clear">Clear all</string>
+    <string name="history_more">... and %1$d more entries</string>
+
+    <!-- Diagnostics -->
+    <string name="section_diagnostics">Diagnostics</string>
+    <string name="debug_save_frames">Save debug frames</string>
+    <string name="debug_frames_note">Off by default. Screenshots are processed in memory and are never written to storage unless this is switched on.</string>
+    <string name="debug_saved_path">Saved: %1$s</string>
+    <string name="device_api">API level</string>
+    <string name="device_release">Android release</string>
+    <string name="device_manufacturer">Manufacturer</string>
+    <string name="device_model">Model</string>
+    <string name="device_abis">ABIs</string>
+    <string name="device_display">Build display id</string>
+    <string name="device_hardware">Hardware</string>
+    <string name="device_locale">Locale</string>
+    <string name="device_verdict">Capture backend</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Trigger bubble</string>
+    <string name="notif_title">ScreenLens is ready</string>
+    <string name="notif_text">Long-press the bubble to read the screen</string>
+    <string name="notif_text_realtime">Watching the screen in real time</string>
+
+    <string name="accessibility_service_label">ScreenLens screen reader</string>
+    <string name="accessibility_service_description">Lets ScreenLens capture the screen when you long-press the bubble, so it can read and translate the text on it. Screenshots are processed in memory and are never stored unless you turn on debug frame saving.</string>
+    <string name="nav_translate">Reading and translation</string>
+    <string name="nav_translate_sub">Engine, endpoint, target language, last read</string>
+    <string name="nav_packs">Model packs</string>
+    <string name="nav_packs_sub">Download and verify offline models</string>
+    <string name="nav_answer">Answering questions</string>
+    <string name="nav_answer_sub">Turn on the question pass and its privacy notice</string>
+    <string name="nav_history">History</string>
+    <string name="nav_history_sub">What has been read, translated and sent</string>
+    <string name="nav_setup">Permissions</string>
+    <string name="nav_setup_sub">Overlay, accessibility service, notifications</string>
+    <string name="nav_diag">Device and diagnostics</string>
+    <string name="nav_diag_sub">Audit of the device this was tested on</string>
+    <string name="home_ready">READY</string>
+    <string name="home_not_ready">SETUP</string>
+    <string name="home_status">Status</string>
+    <string name="home_fix_hint">Some permissions are missing, so part of the app will not work.</string>
+    <string name="home_action">Action</string>
+    <string name="home_mode_hint">Long-press the bubble to read the screen once.</string>
+    <string name="home_recent">Last result</string>
+    <string name="home_recent_empty">Nothing translated yet.</string>
+    <string name="home_engine">Engine</string>
+    <string name="home_latency">Took</string>
+    <string name="home_more">More</string>
+    <string name="inplace_short">Paint the translation over the original text</string>
+    <string name="auto_detect_label">Detect the source language</string>
+    <string name="auto_detect_note">Works out what the screen is in and translates into the language your device is set to. If the screen is already in that language, the other direction is used instead of doing nothing.</string>
+    <string name="pair_label">Pairs</string>
+    <string name="home_pair_hint">Reads the screen and translates into %1$s</string>
+    <string name="pack_import_title">A pack you downloaded yourself</string>
+    <string name="pack_import_req1">Marian / OPUS-MT exported to ONNX. The onnx-community and Xenova exports both fit, and the encoder and decoder may sit in an onnx/ subfolder.</string>
+    <string name="pack_import_req2">Name the folder source-target, for example en-zh. That is the only thing which cannot be read out of the files, so it is the one thing that has to be right.</string>
+    <string name="pack_import_req3">It must hold an encoder .onnx, a decoder .onnx, source.spm, target.spm and vocab.json. config.json is used when present.</string>
+    <string name="pack_import_req4">Nothing needs renaming: files are matched on the words in their names.</string>
+    <string name="pack_import_warn">Check the decoder size. A pack whose target is Chinese needs roughly 180 MB for the decoder alone. A much smaller one is a truncated export: it loads without complaint, then produces fluent nonsense instead of an error. The Xenova en-zh export does exactly this.</string>
+    <string name="pack_import">Import a folder</string>
+    <string name="detected_language">Screen is</string>
+    <string name="label_source_language">Source language</string>
+    <string name="target_any_language">A language model can translate any pair, so both ends are free text - "auto" on the left works it out from the screen. The offline engine is limited to the packs you install.</string>
+    <string name="pack_builtin">Built-in packs</string>
+    <string name="pack_unpacking">Unpacking</string>
+    <string name="direction_label">Direction</string>
+    <string name="direction_auto">Automatic \u2192 %1$s</string>
+    <string name="pair_tap_hint">Tap to change the direction. "Automatic" reads the language off the screen.</string>
+    <string name="pack_incomplete">Packs that cannot be used</string>
+</resources>

@@ -1,0 +1,10 @@
+# Normalize all text files to LF in the repository.
+# The brief requires UTF-8 without BOM for scripts; LF keeps diffs stable across editors.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.jpg binary
+*.onnx binary
+*.apk binary

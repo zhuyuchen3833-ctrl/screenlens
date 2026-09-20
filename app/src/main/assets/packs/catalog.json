@@ -1,0 +1,39 @@
+{
+  "manifestVersion": 1,
+  "baseUrl": "",
+  "note": "Development catalog. These entries exist to exercise the download and verification machinery on the device; neither is a translation model. The production catalog will be fetched from ModelScope and will contain real OPUS-MT packs - that conversion needs a Python toolchain this machine does not have yet.",
+  "packs": [
+    {
+      "id": "dev-payload-onnxruntime-android",
+      "sourceLanguage": "n/a",
+      "targetLanguage": "n/a",
+      "engine": "download-plumbing-test",
+      "engineVersion": "0.0.0",
+      "note": "A real, immutable 53 MB artifact. Large enough that an interrupted download genuinely exercises HTTP range resume.",
+      "files": [
+        {
+          "name": "onnxruntime-android-1.30.0.aar",
+          "url": "https://maven.aliyun.com/repository/public/com/microsoft/onnxruntime/onnxruntime-android/1.30.0/onnxruntime-android-1.30.0.aar",
+          "sizeBytes": 53040218,
+          "sha256": "e7fb945e402205f6db858d65bb78d2bdb0812317b383976c9e3bceb4862c73f1"
+        }
+      ]
+    },
+    {
+      "id": "dev-negative-test-bad-checksum",
+      "sourceLanguage": "n/a",
+      "targetLanguage": "n/a",
+      "engine": "checksum-rejection-test",
+      "engineVersion": "0.0.0",
+      "note": "DELIBERATELY WRONG sha256. A 2301 byte file (real sha256 bd69b382dba8e2b7ae3846375eb2f1389017eb908987277051ae4e3acec8c938) declared with an all-zero hash. Downloading this must complete byte-wise and then be REJECTED, and the file must be deleted. If it ever reports success, checksum verification is not actually running.",
+      "files": [
+        {
+          "name": "kotlin-stdlib-2.4.20.pom",
+          "url": "https://maven.aliyun.com/repository/public/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.pom",
+          "sizeBytes": 2301,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    }
+  ]
+}
