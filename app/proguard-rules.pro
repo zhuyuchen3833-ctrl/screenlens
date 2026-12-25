@@ -1,0 +1,4 @@
+-keep class com.screenlens.v2.translate.Ct2Native { *; }
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_** { *; }
+-dontwarn com.google.mlkit.**
