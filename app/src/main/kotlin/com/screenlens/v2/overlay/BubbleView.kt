@@ -16,36 +16,45 @@ import kotlin.math.hypot
 
 class BubbleView(
     context: Context,
-    private val longPressMs: Long = 350L,
-    private val onLongPress: () -> Unit,
+    private val onTap: () -> Unit,
 ) : View(context) {
 
     private val density = context.resources.displayMetrics.density
     private val edgeMargin = (8f * density).toInt()
 
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(72, 0, 0, 0)
+        color = Color.argb(42, 0, 0, 0)
     }
     private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(232, 11, 16, 25) // #0B1019 matching app icon background
+        color = Color.argb(238, 255, 255, 255) // Frosted Light Mica disc
+    }
+    private val innerSheenPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(180, 255, 255, 255)
+        style = Paint.Style.STROKE
+        strokeWidth = 1f * density
     }
     private val outerRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(220, 59, 224, 206) // #3BE0CE lens accent
+        color = Color.argb(228, 15, 118, 110) // #0F766E calm teal ring
         style = Paint.Style.STROKE
-        strokeWidth = 2f * density
+        strokeWidth = 1.8f * density
+    }
+    private val activeRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(240, 79, 70, 229) // #4F46E5 indigo active/translating indicator
+        style = Paint.Style.STROKE
+        strokeWidth = 2.2f * density
     }
     private val pressGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(120, 59, 224, 206)
+        color = Color.argb(65, 15, 118, 110)
         style = Paint.Style.STROKE
-        strokeWidth = 3.5f * density
+        strokeWidth = 4f * density
     }
     private val lensPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#3BE0CE")
+        color = Color.parseColor("#12151A")
         style = Paint.Style.STROKE
-        strokeWidth = 2.6f * density
+        strokeWidth = 2.2f * density
     }
     private val scanLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#8B7CFF")
+        color = Color.parseColor("#0F766E")
         strokeWidth = 2.2f * density
         strokeCap = Paint.Cap.ROUND
     }
@@ -59,15 +68,17 @@ class BubbleView(
     private var startY = 0
     private var dragging = false
     private var pressed = false
-
-    private val trigger = Runnable {
-        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        onLongPress()
-    }
+    private var active = false
 
     fun bind(windowManager: WindowManager, params: WindowManager.LayoutParams) {
         wm = windowManager
         lp = params
+    }
+
+    fun setActive(isActive: Boolean) {
+        if (active == isActive) return
+        active = isActive
+        postInvalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -75,15 +86,17 @@ class BubbleView(
         val cy = height / 2f
         val r = minOf(cx, cy) - 3.5f * density
 
-        // Subtle drop shadow + obsidian body
-        canvas.drawCircle(cx, cy + 1.5f * density, r + 0.5f * density, shadowPaint)
+        // Subtle drop shadow + frosted Light Mica body + specular rim
+        canvas.drawCircle(cx, cy + 2f * density, r + 1.2f * density, shadowPaint)
         canvas.drawCircle(cx, cy, r, bodyPaint)
+        canvas.drawCircle(cx, cy + 0.5f * density, r - 1.2f * density, innerSheenPaint)
         if (pressed) {
-            canvas.drawCircle(cx, cy, r + 1.2f * density, pressGlowPaint)
+            canvas.drawCircle(cx, cy, r + 1.8f * density, pressGlowPaint)
         }
-        canvas.drawCircle(cx, cy, r, outerRingPaint)
+        canvas.drawCircle(cx, cy, r, if (active) activeRingPaint else outerRingPaint)
 
-        // ScreenLens inner mark: cyan lens ring + violet scan dashes
+        // ScreenLens inner mark: graphite lens ring + accent scan dashes
+        scanLinePaint.color = Color.parseColor(if (active) "#4F46E5" else "#0F766E")
         val lensR = r * 0.34f
         canvas.drawCircle(cx, cy, lensR, lensPaint)
         val dashGap = lensR + 2.8f * density
@@ -103,9 +116,8 @@ class BubbleView(
                 startY = params.y
                 dragging = false
                 pressed = true
-                animate().scaleX(0.92f).scaleY(0.92f).setDuration(90).start()
+                animate().scaleX(0.92f).scaleY(0.92f).setDuration(80).start()
                 invalidate()
-                postDelayed(trigger, longPressMs)
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
@@ -113,7 +125,6 @@ class BubbleView(
                 val dy = event.rawY - downY
                 if (!dragging && hypot(dx.toDouble(), dy.toDouble()) > touchSlop) {
                     dragging = true
-                    removeCallbacks(trigger)
                 }
                 if (dragging) {
                     val m = context.resources.displayMetrics
@@ -123,10 +134,9 @@ class BubbleView(
                 }
                 return true
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                removeCallbacks(trigger)
+            MotionEvent.ACTION_UP -> {
                 pressed = false
-                animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+                animate().scaleX(1f).scaleY(1f).setDuration(110).start()
                 invalidate()
                 if (dragging) {
                     val sw = context.resources.displayMetrics.widthPixels
@@ -136,17 +146,22 @@ class BubbleView(
                         (sw - width - edgeMargin).coerceAtLeast(edgeMargin)
                     }
                     runCatching { wm?.updateViewLayout(this, params) }
+                } else {
+                    performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    onTap()
                 }
                 dragging = false
                 return true
             }
+            MotionEvent.ACTION_CANCEL -> {
+                pressed = false
+                dragging = false
+                animate().scaleX(1f).scaleY(1f).setDuration(110).start()
+                invalidate()
+                return true
+            }
         }
         return super.onTouchEvent(event)
-    }
-
-    override fun onDetachedFromWindow() {
-        removeCallbacks(trigger)
-        super.onDetachedFromWindow()
     }
 }
 
@@ -155,7 +170,7 @@ class OverlayManager(private val context: Context) {
     private var bubble: BubbleView? = null
     val isVisible: Boolean get() = bubble != null
 
-    fun show(onLongPress: () -> Unit) {
+    fun show(onTap: () -> Unit) {
         if (bubble != null) return
         val m = context.resources.displayMetrics
         val size = (50 * m.density).toInt()
@@ -171,10 +186,14 @@ class OverlayManager(private val context: Context) {
             x = (m.widthPixels - size - margin).coerceAtLeast(margin)
             y = (m.heightPixels * 0.44f).toInt()
         }
-        val view = BubbleView(context, onLongPress = onLongPress)
+        val view = BubbleView(context, onTap = onTap)
         wm.addView(view, lp)
         view.bind(wm, lp)
         bubble = view
+    }
+
+    fun setActive(active: Boolean) {
+        bubble?.setActive(active)
     }
 
     fun hide() {

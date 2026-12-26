@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">ScreenLens v2</string>
     <string name="accessibility_label">ScreenLens v2 屏幕读取</string>
-    <string name="accessibility_desc">长按悬浮球时静默截取当前屏幕用于翻译，并在滑动或切换页面时立即清除译文。</string>
+    <string name="accessibility_desc">轻点悬浮球时静默截取当前屏幕用于翻译；再次点击、滑动或切换页面时立即取消或清除。</string>
     <string name="notif_channel">ScreenLens v2</string>
     <string name="notif_title">ScreenLens v2 运行中</string>
-    <string name="notif_text">长按悬浮球翻译当前屏幕</string>
+    <string name="notif_text">轻点悬浮球开始翻译，再点取消</string>
 </resources>

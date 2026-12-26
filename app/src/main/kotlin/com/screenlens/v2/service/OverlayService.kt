@@ -39,6 +39,8 @@ class OverlayService : Service() {
     private lateinit var overlayManager: OverlayManager
     private val generation = AtomicLong(0L)
     @Volatile private var lastFinalGen = -1L
+    @Volatile private var isTranslating = false
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor { r ->
         Thread(r, "v2-route-sample").apply { isDaemon = true }
     }
@@ -58,7 +60,7 @@ class OverlayService : Service() {
         startForeground(NOTIF_ID, buildNotification())
         if (!overlayManager.isVisible) {
             try {
-                overlayManager.show { onBubbleLongPress() }
+                overlayManager.show { onBubbleTap() }
             } catch (_: Throwable) {
                 Toast.makeText(this, "需要悬浮窗权限", Toast.LENGTH_LONG).show()
                 stopSelf()
@@ -72,8 +74,30 @@ class OverlayService : Service() {
         return START_STICKY
     }
 
-    private fun onBubbleLongPress() {
+    private fun finishRun(gen: Long) {
+        if (generation.get() == gen) {
+            isTranslating = false
+            mainHandler.post { overlayManager.setActive(false) }
+        }
+    }
+
+    private fun onBubbleTap() {
+        // Single-tap toggle: tap again while translating or showing overlay to cancel & clear immediately.
+        if (isTranslating || InPlaceOverlayController.isShowing) {
+            val wasTranslating = isTranslating
+            generation.incrementAndGet()
+            isTranslating = false
+            overlayManager.setActive(false)
+            InPlaceOverlayController.clear()
+            if (wasTranslating) {
+                Toast.makeText(this, "已取消翻译", Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
+
         val gen = generation.incrementAndGet()
+        isTranslating = true
+        overlayManager.setActive(true)
         val epoch = InPlaceOverlayController.clearEpoch
         val capturedPkg = CaptureAccessibilityService.lastForegroundPackage
         val capturedWin = CaptureAccessibilityService.lastWindowClass
@@ -82,6 +106,7 @@ class OverlayService : Service() {
 
         AccessibilityCaptureSource.capture { cap ->
             if (cap !is CaptureOutcome.Success) {
+                finishRun(gen)
                 if (cap is CaptureOutcome.Failure) {
                     Log.w("ScreenLensV2", "pipeline_capture_fail ${cap.reason} ${cap.message}")
                     Toast.makeText(this, cap.message, Toast.LENGTH_SHORT).show()
@@ -98,6 +123,7 @@ class OverlayService : Service() {
                 val scaled = ImageOps.downscale(cap.bitmap)
                 if (ImageOps.isBlankFrame(scaled)) {
                     scaled.recycle()
+                    finishRun(gen)
                     TranslationStore.updateSummary("检测到受保护的黑屏画面 (FLAG_SECURE)")
                     return@execute
                 }
@@ -109,6 +135,7 @@ class OverlayService : Service() {
                     }
                     if (ocr !is OcrOutcome.Success) {
                         scaled.recycle()
+                        finishRun(gen)
                         val msg = (ocr as? OcrOutcome.Failure)?.message ?: "OCR 失败"
                         TranslationStore.updateSummary(msg)
                         return@recognize
@@ -119,6 +146,7 @@ class OverlayService : Service() {
                     Log.i("ScreenLensV2", "pipeline_ocr_ok blocks=${blocks.size} ${ocr.result.latencyMs}ms")
                     if (blocks.isEmpty()) {
                         scaled.recycle()
+                        finishRun(gen)
                         TranslationStore.updateSummary("未识别到文字")
                         return@recognize
                     }
@@ -144,6 +172,7 @@ class OverlayService : Service() {
                                 generation.get() != gen || InPlaceOverlayController.clearEpoch != epoch
                             },
                         ) { outcome ->
+                            finishRun(gen)
                             if (generation.get() != gen || InPlaceOverlayController.clearEpoch != epoch) {
                                 scaled.recycle()
                                 return@translate

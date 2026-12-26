@@ -38,7 +38,7 @@ import com.screenlens.v2.translate.TranslationStore
 
 /**
  * Pure Android View dashboard (zero Compose / Material3 / AppCompat overhead).
- * Visual palette mirrors the original ScreenLens icon (#0B1019 / #3BE0CE / #8B7CFF).
+ * Light Mica craft palette matching ScreenLens v2 Desktop (#ECEFF3 / #FFFFFF / #0F766E).
  */
 class MainActivity : Activity() {
 
@@ -119,7 +119,8 @@ class MainActivity : Activity() {
     private fun card(padV: Int = 16): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(16), dp(padV), dp(16), dp(padV))
-        background = shape(C_SURFACE, 16f, C_BORDER, 1f)
+        background = shape(C_SURFACE, 18f, C_BORDER, 1f)
+        elevation = dpf(2f)
         layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
             bottomMargin = dp(12)
         }
@@ -201,7 +202,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         titleRow.addView(label("ScreenLens", C_TEXT, 22f, bold = true))
-        val verBadge = label("v2", C_ACCENT, 11f, bold = true).apply {
+        val verBadge = label("v0.2.1", C_ACCENT, 11f, bold = true).apply {
             background = shape(C_ACCENT_DIM, 6f, C_ACCENT_BORDER, 0.8f)
             setPadding(dp(6), dp(1), dp(6), dp(2))
             layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
@@ -227,7 +228,7 @@ class MainActivity : Activity() {
         bubbleBtn = pillButton(
             text = "●  启动悬浮球",
             fillHex = C_ACCENT,
-            textHex = "#062024",
+            textHex = "#FFFFFF",
             heightDp = 48,
             radiusDp = 12f,
             sp = 15f,
@@ -242,7 +243,7 @@ class MainActivity : Activity() {
             window.decorView.postDelayed({ refreshState() }, 250)
         }
         heroCard.addView(bubbleBtn, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        heroCard.addView(label("长按悬浮球 350ms 翻译当前屏幕，滑动或切换页面自动隐去", C_TEXT_SUBTLE, 11.5f).apply {
+        heroCard.addView(label("轻点悬浮球开始翻译，再点或滑动/切页立即取消并清除", C_TEXT_SUBTLE, 11.5f).apply {
             gravity = Gravity.CENTER
             setPadding(0, dp(8), 0, dp(12))
         })
@@ -512,13 +513,13 @@ class MainActivity : Activity() {
         renderPermRows(checks)
 
         val isOffline = TranslationStore.engineChoice == EngineChoice.OFFLINE
-        styleSegment(offlineTab, isOffline, C_VIOLET_DIM, C_VIOLET_BORDER, "#E2DCFF")
-        styleSegment(onlineTab, !isOffline, C_ACCENT_DIM, C_ACCENT_BORDER, C_ACCENT)
+        styleSegment(offlineTab, isOffline, C_SURFACE, C_BORDER, C_TEXT)
+        styleSegment(onlineTab, !isOffline, C_SURFACE, C_BORDER, C_TEXT)
         directionSection.visibility = if (isOffline) View.VISIBLE else View.GONE
         onlineSection.visibility = if (isOffline) View.GONE else View.VISIBLE
 
-        styleSegment(dirEnZhTab, TranslationStore.preferredDirection != "ja->zh", C_SURFACE_ALT, C_BORDER_STRONG, C_TEXT)
-        styleSegment(dirJaZhTab, TranslationStore.preferredDirection == "ja->zh", C_SURFACE_ALT, C_BORDER_STRONG, C_TEXT)
+        styleSegment(dirEnZhTab, TranslationStore.preferredDirection != "ja->zh", C_SURFACE, C_BORDER, C_TEXT)
+        styleSegment(dirJaZhTab, TranslationStore.preferredDirection == "ja->zh", C_SURFACE, C_BORDER, C_TEXT)
 
         onlineSrcBtn.text = "${TranslationStore.languageLabel(TranslationStore.onlineSourceLanguage)} ▾"
         onlineDstBtn.text = "${TranslationStore.languageLabel(TranslationStore.onlineTargetLanguage)} ▾"
@@ -543,7 +544,7 @@ class MainActivity : Activity() {
             bubbleBtn.background = shape(C_DANGER_DIM, 12f, C_DANGER_BORDER, 1f)
         } else {
             bubbleBtn.text = "●  启动悬浮球"
-            bubbleBtn.setTextColor(Color.parseColor("#062024"))
+            bubbleBtn.setTextColor(Color.parseColor("#FFFFFF"))
             bubbleBtn.background = shape(C_ACCENT, 12f)
         }
 
@@ -613,8 +614,8 @@ class MainActivity : Activity() {
             }
         })
         installed.forEach { pack ->
-            val chip = label("${pack.id} · int8", "#C8BEFF", 11f, bold = true).apply {
-                background = shape(C_VIOLET_DIM, 8f, C_VIOLET_BORDER, 0.9f)
+            val chip = label("${pack.id} · int8", C_ACCENT, 11f, bold = true).apply {
+                background = shape(C_ACCENT_DIM, 8f, C_ACCENT_BORDER, 0.9f)
                 setPadding(dp(9), dp(4), dp(9), dp(4))
                 layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
                     marginEnd = dp(6)
@@ -800,7 +801,7 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = dp(8) },
         )
         footer.addView(
-            pillButton("保存配置", C_ACCENT, "#062024", heightDp = 42, radiusDp = 10f, sp = 14f, bold = true) {
+            pillButton("保存配置", C_ACCENT, "#FFFFFF", heightDp = 42, radiusDp = 10f, sp = 14f, bold = true) {
                 TranslationStore.saveOnlineConfig(
                     this,
                     urlInput.text.toString(),
@@ -818,31 +819,31 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        private const val C_BG = "#0B1019"
-        private const val C_SURFACE = "#131A26"
-        private const val C_SURFACE_ALT = "#1B2434"
-        private const val C_BORDER = "#212B3D"
-        private const val C_BORDER_SOFT = "#1B2434"
-        private const val C_BORDER_STRONG = "#2E3B52"
-        private const val C_TEXT = "#ECF2F8"
-        private const val C_TEXT_SECONDARY = "#CBD5E1"
-        private const val C_TEXT_MUTED = "#94A3B8"
-        private const val C_TEXT_SUBTLE = "#64748B"
+        private const val C_BG = "#ECEFF3"
+        private const val C_SURFACE = "#FFFFFF"
+        private const val C_SURFACE_ALT = "#F1F3F6"
+        private const val C_BORDER = "#D5DBE4"
+        private const val C_BORDER_SOFT = "#E4E8EE"
+        private const val C_BORDER_STRONG = "#C5CCD7"
+        private const val C_TEXT = "#12151A"
+        private const val C_TEXT_SECONDARY = "#3B4252"
+        private const val C_TEXT_MUTED = "#646E7E"
+        private const val C_TEXT_SUBTLE = "#7D8796"
 
-        private const val C_ACCENT = "#3BE0CE"
-        private const val C_ACCENT_DIM = "#112D32"
-        private const val C_ACCENT_BORDER = "#247A74"
+        private const val C_ACCENT = "#0F766E"
+        private const val C_ACCENT_DIM = "#E6F4F2"
+        private const val C_ACCENT_BORDER = "#A7D7D2"
 
-        private const val C_VIOLET = "#8B7CFF"
-        private const val C_VIOLET_DIM = "#1E1B33"
-        private const val C_VIOLET_BORDER = "#4F468C"
+        private const val C_VIOLET = "#4F46E5"
+        private const val C_VIOLET_DIM = "#EEF2FF"
+        private const val C_VIOLET_BORDER = "#C7D2FE"
 
-        private const val C_WARN = "#F59E0B"
-        private const val C_WARN_DIM = "#2C2210"
-        private const val C_WARN_BORDER = "#6B4F1B"
+        private const val C_WARN = "#B45309"
+        private const val C_WARN_DIM = "#FEF3C7"
+        private const val C_WARN_BORDER = "#FCD34D"
 
-        private const val C_DANGER = "#F87171"
-        private const val C_DANGER_DIM = "#2A151B"
-        private const val C_DANGER_BORDER = "#5C2630"
+        private const val C_DANGER = "#DC2626"
+        private const val C_DANGER_DIM = "#FEE2E2"
+        private const val C_DANGER_BORDER = "#FCA5A5"
     }
 }
