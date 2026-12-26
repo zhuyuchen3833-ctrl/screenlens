@@ -120,6 +120,9 @@ AppConfig load_config() {
         else if (k == "show_bubble") cfg.show_bubble = (v != "0");
         else if (k == "bubble_x") cfg.bubble_x = std::atoi(v.c_str());
         else if (k == "bubble_y") cfg.bubble_y = std::atoi(v.c_str());
+        else if (k == "ui_theme") {
+            if (v == "obsidian" || v == "paper" || v == "mica") cfg.ui_theme = v;
+        }
         else if (k == "glass_alpha") {
             int a = std::atoi(v.c_str());
             if (a >= 100 && a <= 255) cfg.glass_alpha = a;
@@ -147,6 +150,7 @@ void save_config(const AppConfig& cfg) {
         out << "show_bubble=" << (cfg.show_bubble ? "1" : "0") << "\n";
         out << "bubble_x=" << cfg.bubble_x << "\n";
         out << "bubble_y=" << cfg.bubble_y << "\n";
+        out << "ui_theme=" << cfg.ui_theme << "\n";
         out << "glass_alpha=" << cfg.glass_alpha << "\n";
         if (!cfg.packs_dir.empty()) out << "packs_dir=" << cfg.packs_dir << "\n";
     }

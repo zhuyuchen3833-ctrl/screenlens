@@ -38,6 +38,8 @@ struct AppConfig {
     bool show_bubble = true;
     int bubble_x = -1;
     int bubble_y = -1;
+    // UI material theme: "mica" | "obsidian" | "paper"
+    std::string ui_theme = "mica";
     // Glass opacity 0..255 (0xEC = ~92% frosted tint to prevent English ghosting through Chinese)
     int glass_alpha = 0xEC;
 

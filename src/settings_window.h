@@ -23,28 +23,46 @@ public:
     HWND hwnd() const { return hwnd_; }
 
 private:
+    enum NavTab : int {
+        NAV_OVERVIEW = 0,
+        NAV_ENGINE = 1,
+        NAV_PREFS = 2,
+    };
+
     enum HitId : int {
         HIT_NONE = 0,
+        // Sidebar nav
+        HIT_NAV_OVERVIEW,
+        HIT_NAV_ENGINE,
+        HIT_NAV_PREFS,
+        // Overview tab
         HIT_BTN_FULL,
         HIT_BTN_REGION,
-        HIT_BTN_CLEAR,
-        HIT_TAB_OFFLINE,
-        HIT_TAB_ONLINE,
-        HIT_DIR_EN_ZH,
-        HIT_DIR_JA_ZH,
-        HIT_DD_SRC,
+        HIT_LINK_ENGINE,
+        HIT_SRC_LANG,
         HIT_BTN_SWAP,
-        HIT_DD_DST,
+        HIT_DST_LANG,
+        HIT_SW_BUBBLE_QUICK,
+        // Engine tab
+        HIT_SEG_ONLINE,
+        HIT_SEG_OFFLINE,
         HIT_PRESET_0,
         HIT_PRESET_1,
         HIT_PRESET_2,
         HIT_PRESET_3,
         HIT_PRESET_4,
         HIT_BTN_SAVE_API,
+        HIT_TOGGLE_ADVANCED,
+        HIT_PACK_EN_ZH,
+        HIT_PACK_JA_ZH,
+        // Prefs tab
         HIT_SW_WHEEL,
         HIT_SW_CLICK,
         HIT_SW_SWITCH,
         HIT_SW_BUBBLE,
+        HIT_THEME_MICA,
+        HIT_THEME_OBSIDIAN,
+        HIT_THEME_PAPER,
         HIT_BTN_CLEAR_CACHE,
     };
 
@@ -63,11 +81,14 @@ private:
     void update_edit_visibility();
     void sync_edits_from_config();
     void pull_edits_into_config(AppConfig& cfg);
+    void apply_dwm_theme();
+    void refresh_edit_brush();
     void layout_hits();
     void paint_d2d();
     HitId hit_test(float lx, float ly) const;
     void on_click(HitId id);
     void show_lang_menu(bool is_source);
+    void show_offline_dir_menu();
 
     void register_hotkeys();
     void add_tray_icon();
@@ -84,7 +105,12 @@ private:
     HICON icon_ = nullptr;
     HFONT edit_font_ = nullptr;
     HBRUSH edit_bg_brush_ = nullptr;
+    COLORREF edit_text_rgb_ = RGB(18, 21, 26);
+    COLORREF edit_bg_rgb_ = RGB(236, 239, 243);
     int dpi_ = 96;
+
+    NavTab active_tab_ = NAV_OVERVIEW;
+    bool show_advanced_api_ = false;
 
     HWND edit_key_ = nullptr;
     HWND edit_url_ = nullptr;
@@ -107,6 +133,7 @@ private:
     std::string last_status_;
     std::vector<std::string> cached_ocr_langs_;
     bool has_ja_ocr_ = false;
+    bool has_bundled_ja_ocr_ = false;
 
     struct Impl;
     Impl* impl_ = nullptr;

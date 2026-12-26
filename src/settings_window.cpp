@@ -24,8 +24,9 @@ static constexpr UINT IDI_SCREENLENS = 101;
 static constexpr int HK_FULL = 1;
 static constexpr int HK_REGION = 2;
 
-static constexpr int WIN_LOGICAL_W = 560;
-static constexpr int WIN_LOGICAL_H = 650;
+static constexpr int WIN_LOGICAL_W = 660;
+static constexpr int WIN_LOGICAL_H = 446;
+static constexpr float RAIL_W = 172.f;
 
 enum MenuId : UINT {
     ID_TRAY_SHOW = 301,
@@ -35,52 +36,145 @@ enum MenuId : UINT {
     ID_TRAY_BUBBLE,
     ID_TRAY_EXIT,
     ID_LANG_BASE = 400,
+    ID_OFFLINE_EN = 450,
+    ID_OFFLINE_JA = 451,
 };
 
-// Modern obsidian + teal + violet palette matching ScreenLens v2 brand identity
+struct ThemePalette {
+    bool is_dark;
+    uint32_t bg;
+    uint32_t rail;
+    uint32_t card;
+    uint32_t card_hi;
+    uint32_t track;
+    uint32_t hover;
+    uint32_t rim;
+    uint32_t rim_hi;
+    uint32_t specular;
+    float specular_a;
+    uint32_t text;
+    uint32_t text_2;
+    uint32_t muted;
+    uint32_t accent;
+    uint32_t accent_top;
+    uint32_t accent_bot;
+    uint32_t accent_soft;
+    float accent_soft_a;
+    uint32_t accent_fg;
+    uint32_t active;
+    uint32_t active_soft;
+    float active_soft_a;
+    uint32_t danger;
+    uint32_t toggle_off;
+};
+
+static ThemePalette get_palette(const std::string& theme) {
+    if (theme == "obsidian") {
+        return {
+            true,
+            0x111318, // bg
+            0x0D0F13, // rail
+            0x191C23, // card
+            0x21252E, // card_hi
+            0x0B0D11, // track
+            0x252A35, // hover
+            0x272C36, // rim
+            0x363D4B, // rim_hi
+            0xFFFFFF, 0.08f, // specular
+            0xF3F4F6, // text
+            0xC9CED8, // text_2
+            0x848C9C, // muted
+            0x2DD4BF, // accent
+            0x43E0CC, // accent_top
+            0x1FB8A6, // accent_bot
+            0x2DD4BF, 0.14f, // accent_soft
+            0x05201E, // accent_fg
+            0xA5B4FC, // active
+            0x818CF8, 0.18f, // active_soft
+            0xF87171, // danger
+            0x2E3440, // toggle_off
+        };
+    }
+    if (theme == "paper") {
+        return {
+            false,
+            0xEFEBE2, // bg
+            0xE6E0D4, // rail
+            0xFCFBF7, // card
+            0xFFFFFF, // card_hi
+            0xE3DDD0, // track
+            0xEAE4D8, // hover
+            0xD9D2C4, // rim
+            0xC4BBA9, // rim_hi
+            0xFFFFFF, 0.90f, // specular
+            0x1F1B17, // text
+            0x4A433B, // text_2
+            0x786E62, // muted
+            0x1D5C55, // accent
+            0x256E66, // accent_top
+            0x1A524C, // accent_bot
+            0x1D5C55, 0.11f, // accent_soft
+            0xFDFCF8, // accent_fg
+            0xA35A1D, // active
+            0xB46622, 0.14f, // active_soft
+            0xB91C1C, // danger
+            0xC9C1B2, // toggle_off
+        };
+    }
+    // Default: "mica" (Light Mica frosted silver)
+    return {
+        false,
+        0xECEFF3, // bg
+        0xE4E8EE, // rail
+        0xFFFFFF, // card
+        0xFFFFFF, // card_hi
+        0xDFE4EC, // track
+        0xE9EDF3, // hover
+        0xD5DBE4, // rim
+        0xBDC5D1, // rim_hi
+        0xFFFFFF, 0.95f, // specular
+        0x12151A, // text
+        0x3B4252, // text_2
+        0x646E7E, // muted
+        0x0F766E, // accent
+        0x158B81, // accent_top
+        0x0D6F67, // accent_bot
+        0x0F766E, 0.10f, // accent_soft
+        0xFFFFFF, // accent_fg
+        0x4F46E5, // active
+        0x4F46E5, 0.12f, // active_soft
+        0xDC2626, // danger
+        0xC7CDD7, // toggle_off
+    };
+}
+
 static inline D2D1_COLOR_F col(uint32_t rgb, float a = 1.f) {
     return D2D1::ColorF(((rgb >> 16) & 0xFF) / 255.f,
                         ((rgb >> 8) & 0xFF) / 255.f,
                         (rgb & 0xFF) / 255.f, a);
 }
 
-static constexpr uint32_t HEX_BG = 0x090E17;
-static constexpr uint32_t HEX_CARD = 0x111827;
-static constexpr uint32_t HEX_CARD_BORDER = 0x1F2A3E;
-static constexpr uint32_t HEX_TRACK = 0x0B111C;
-static constexpr uint32_t HEX_ELEVATED = 0x182233;
-static constexpr uint32_t HEX_ELEVATED_H = 0x212F46;
-static constexpr uint32_t HEX_BORDER_HI = 0x2E3E57;
-static constexpr uint32_t HEX_TEXT = 0xF1F5F9;
-static constexpr uint32_t HEX_TEXT_2 = 0xCBD5E1;
-static constexpr uint32_t HEX_MUTED = 0x8B9BB2;
-static constexpr uint32_t HEX_SUBTLE = 0x5B6B84;
-static constexpr uint32_t HEX_CYAN = 0x3BE0CE;
-static constexpr uint32_t HEX_CYAN_H = 0x59ECDC;
-static constexpr uint32_t HEX_CYAN_DIM = 0x0E2B31;
-static constexpr uint32_t HEX_CYAN_BD = 0x237770;
-static constexpr uint32_t HEX_CYAN_DARK = 0x052024;
-static constexpr uint32_t HEX_VIOLET = 0x8B7CFF;
-static constexpr uint32_t HEX_VIOLET_TXT = 0xDBD5FF;
-static constexpr uint32_t HEX_VIOLET_DIM = 0x1E1A3B;
-static constexpr uint32_t HEX_VIOLET_BD = 0x5A4FA8;
-static constexpr uint32_t HEX_DANGER = 0xF87171;
-static constexpr uint32_t HEX_WARN = 0xF59E0B;
+static inline COLORREF to_colorref(uint32_t rgb) {
+    return RGB((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
+}
 
 struct SettingsWindow::Impl {
     ID2D1Factory* d2d = nullptr;
     IDWriteFactory* dw = nullptr;
     ID2D1HwndRenderTarget* rt = nullptr;
     ID2D1SolidColorBrush* br = nullptr;
+    ID2D1StrokeStyle* round_cap = nullptr;
 
-    IDWriteTextFormat* f_title = nullptr;
+    IDWriteTextFormat* f_brand = nullptr;
+    IDWriteTextFormat* f_h1 = nullptr;
     IDWriteTextFormat* f_sub = nullptr;
-    IDWriteTextFormat* f_sec = nullptr;
+    IDWriteTextFormat* f_nav = nullptr;
     IDWriteTextFormat* f_btn = nullptr;
+    IDWriteTextFormat* f_hint = nullptr;
     IDWriteTextFormat* f_body = nullptr;
-    IDWriteTextFormat* f_chip = nullptr;
-    IDWriteTextFormat* f_badge = nullptr;
     IDWriteTextFormat* f_small = nullptr;
+    IDWriteTextFormat* f_chip = nullptr;
+    IDWriteTextFormat* f_ver = nullptr;
 
     void release_rt() {
         if (br) { br->Release(); br = nullptr; }
@@ -89,8 +183,9 @@ struct SettingsWindow::Impl {
     ~Impl() {
         release_rt();
         auto rel = [](auto*& p) { if (p) { p->Release(); p = nullptr; } };
-        rel(f_title); rel(f_sub); rel(f_sec); rel(f_btn);
-        rel(f_body); rel(f_chip); rel(f_badge); rel(f_small);
+        rel(round_cap);
+        rel(f_brand); rel(f_h1); rel(f_sub); rel(f_nav); rel(f_btn);
+        rel(f_hint); rel(f_body); rel(f_small); rel(f_chip); rel(f_ver);
         rel(dw); rel(d2d);
     }
 
@@ -98,6 +193,11 @@ struct SettingsWindow::Impl {
         if (!d2d && FAILED(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, &d2d))) return false;
         if (!dw && FAILED(DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory),
                                               reinterpret_cast<IUnknown**>(&dw)))) return false;
+        if (!round_cap) {
+            D2D1_STROKE_STYLE_PROPERTIES sp = D2D1::StrokeStyleProperties(
+                D2D1_CAP_STYLE_ROUND, D2D1_CAP_STYLE_ROUND, D2D1_CAP_STYLE_ROUND, D2D1_LINE_JOIN_ROUND);
+            d2d->CreateStrokeStyle(sp, nullptr, 0, &round_cap);
+        }
         auto mk = [&](float sz, DWRITE_FONT_WEIGHT w, DWRITE_TEXT_ALIGNMENT ha = DWRITE_TEXT_ALIGNMENT_LEADING) -> IDWriteTextFormat* {
             IDWriteTextFormat* f = nullptr;
             dw->CreateTextFormat(L"Microsoft YaHei UI", nullptr, w, DWRITE_FONT_STYLE_NORMAL,
@@ -109,15 +209,17 @@ struct SettingsWindow::Impl {
             }
             return f;
         };
-        if (!f_title) {
-            f_title = mk(22.f, DWRITE_FONT_WEIGHT_BOLD);
-            f_sub = mk(12.f, DWRITE_FONT_WEIGHT_NORMAL);
-            f_sec = mk(13.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD);
-            f_btn = mk(13.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_TEXT_ALIGNMENT_CENTER);
-            f_body = mk(13.f, DWRITE_FONT_WEIGHT_NORMAL);
-            f_chip = mk(12.f, DWRITE_FONT_WEIGHT_MEDIUM, DWRITE_TEXT_ALIGNMENT_CENTER);
-            f_badge = mk(10.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_TEXT_ALIGNMENT_CENTER);
+        if (!f_brand) {
+            f_brand = mk(14.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD);
+            f_h1 = mk(18.f, DWRITE_FONT_WEIGHT_SEMI_BOLD);
+            f_sub = mk(11.8f, DWRITE_FONT_WEIGHT_NORMAL);
+            f_nav = mk(12.5f, DWRITE_FONT_WEIGHT_MEDIUM);
+            f_btn = mk(13.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD);
+            f_hint = mk(11.5f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_TEXT_ALIGNMENT_TRAILING);
+            f_body = mk(13.f, DWRITE_FONT_WEIGHT_MEDIUM);
             f_small = mk(11.5f, DWRITE_FONT_WEIGHT_NORMAL);
+            f_chip = mk(11.5f, DWRITE_FONT_WEIGHT_MEDIUM, DWRITE_TEXT_ALIGNMENT_CENTER);
+            f_ver = mk(11.f, DWRITE_FONT_WEIGHT_NORMAL);
         }
         return true;
     }
@@ -127,7 +229,7 @@ struct SettingsWindow::Impl {
         if (!rt) {
             RECT rc{};
             GetClientRect(hwnd, &rc);
-            D2D1_SIZE_U sz = D2D1::SizeU(std::max<LONG>(1, rc.right), std::max<LONG>(1, rc.bottom));
+            D2D1_SIZE_U sz = D2D1::SizeU((std::max<LONG>)(1, rc.right), (std::max<LONG>)(1, rc.bottom));
             D2D1_RENDER_TARGET_PROPERTIES props = D2D1::RenderTargetProperties();
             props.dpiX = static_cast<float>(dpi);
             props.dpiY = static_cast<float>(dpi);
@@ -136,7 +238,7 @@ struct SettingsWindow::Impl {
             }
             rt->SetAntialiasMode(D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
             rt->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_CLEARTYPE);
-            rt->CreateSolidColorBrush(col(HEX_TEXT), &br);
+            rt->CreateSolidColorBrush(col(0x000000), &br);
         }
         return rt && br;
     }
@@ -154,6 +256,42 @@ struct SettingsWindow::Impl {
         }
     }
 
+    void plate(float x, float y, float w, float h, float r, const ThemePalette& p, bool elevated = false) {
+        // Soft ambient drop shadow
+        rrect(x, y + 2.f, w, h, r, 0x000000, p.is_dark ? 0.30f : 0.055f);
+        rrect(x, y + 1.f, w, h, r, 0x000000, p.is_dark ? 0.18f : 0.035f);
+        // Main fill + rim
+        rrect(x, y, w, h, r, elevated ? p.card_hi : p.card, 1.f, p.rim, 1.f, 1.f);
+        // Specular top-edge inner lip
+        br->SetColor(col(p.specular, p.specular_a));
+        rt->DrawLine(D2D1::Point2F(x + r, y + 1.f), D2D1::Point2F(x + w - r, y + 1.f), br, 1.f);
+    }
+
+    void grad_cta(float x, float y, float w, float h, float r, const ThemePalette& p, bool hover, bool press) {
+        // Subtle colored ambient shadow
+        rrect(x, y + (press ? 1.f : 4.f), w, h, r, p.accent_bot, p.is_dark ? 0.34f : 0.24f);
+        D2D1_GRADIENT_STOP stops[2] = {
+            {0.f, col(hover ? p.accent : p.accent_top)},
+            {1.f, col(press ? p.accent_bot : (hover ? p.accent_top : p.accent_bot))},
+        };
+        ID2D1GradientStopCollection* gsc = nullptr;
+        ID2D1LinearGradientBrush* lgb = nullptr;
+        D2D1_ROUNDED_RECT rr = D2D1::RoundedRect(D2D1::RectF(x, y, x + w, y + h), r, r);
+        if (SUCCEEDED(rt->CreateGradientStopCollection(stops, 2, &gsc)) &&
+            SUCCEEDED(rt->CreateLinearGradientBrush(
+                D2D1::LinearGradientBrushProperties(D2D1::Point2F(x, y), D2D1::Point2F(x, y + h)),
+                gsc, &lgb))) {
+            rt->FillRoundedRectangle(rr, lgb);
+        } else {
+            rrect(x, y, w, h, r, p.accent, 1.f);
+        }
+        if (lgb) lgb->Release();
+        if (gsc) gsc->Release();
+        // Top inner specular highlight
+        br->SetColor(col(0xFFFFFF, p.is_dark ? 0.36f : 0.28f));
+        rt->DrawLine(D2D1::Point2F(x + r, y + 1.f), D2D1::Point2F(x + w - r, y + 1.f), br, 1.f);
+    }
+
     void text(const std::wstring& s, float x, float y, float w, float h,
               IDWriteTextFormat* f, uint32_t rgb, float a = 1.f,
               DWRITE_TEXT_ALIGNMENT align = DWRITE_TEXT_ALIGNMENT_LEADING) {
@@ -166,36 +304,78 @@ struct SettingsWindow::Impl {
         f->SetTextAlignment(old);
     }
 
-    void draw_brand_icon(float x, float y, float sz) {
-        rrect(x, y, sz, sz, sz * 0.25f, 0x0B1019, 1.f, HEX_BORDER_HI, 0.9f, 1.f);
-        float s = sz / 108.f;
-        br->SetColor(col(HEX_CYAN));
-        float st = (std::max)(1.8f, 6.2f * s);
-        // 4 corner brackets
-        auto line = [&](float x1, float y1, float x2, float y2, float w) {
+    void draw_brand_squircle(float x, float y, float sz, const ThemePalette& p) {
+        grad_cta(x, y, sz, sz, 9.5f, p, false, false);
+        float s = sz / 24.f;
+        br->SetColor(col(p.accent_fg));
+        auto ln = [&](float x1, float y1, float x2, float y2) {
             rt->DrawLine(D2D1::Point2F(x + x1 * s, y + y1 * s),
-                         D2D1::Point2F(x + x2 * s, y + y2 * s), br, w);
+                         D2D1::Point2F(x + x2 * s, y + y2 * s), br, 1.9f, round_cap);
         };
-        line(24, 24, 37, 24, st); line(24, 21, 24, 37, st);
-        line(71, 24, 84, 24, st); line(84, 21, 84, 37, st);
-        line(24, 84, 37, 84, st); line(24, 71, 24, 87, st);
-        line(71, 84, 84, 84, st); line(84, 71, 84, 87, st);
-        // Center lens ring
-        rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(x + 54 * s, y + 54 * s), 14.5f * s, 14.5f * s), br, (std::max)(2.f, 7.f * s));
-        // Scan lines
-        br->SetColor(col(HEX_VIOLET));
-        line(29, 54, 41, 54, st * 0.9f);
-        line(67, 54, 79, 54, st * 0.9f);
+        ln(5.5f, 5.5f, 8.8f, 5.5f); ln(5.5f, 5.5f, 5.5f, 8.8f);
+        ln(15.2f, 5.5f, 18.5f, 5.5f); ln(18.5f, 5.5f, 18.5f, 8.8f);
+        ln(5.5f, 18.5f, 8.8f, 18.5f); ln(5.5f, 15.2f, 5.5f, 18.5f);
+        ln(15.2f, 18.5f, 18.5f, 18.5f); ln(18.5f, 15.2f, 18.5f, 18.5f);
+        rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(x + 12 * s, y + 12 * s), 3.2f * s, 3.2f * s), br, 1.9f);
     }
 
-    void draw_toggle(float x, float y, bool on, bool hover) {
+    void draw_nav_icon(int idx, float cx, float cy, uint32_t rgb) {
+        br->SetColor(col(rgb));
+        if (idx == 0) {
+            // 2x2 grid icon
+            for (int r = 0; r < 2; ++r)
+                for (int c = 0; c < 2; ++c)
+                    rt->DrawRoundedRectangle(
+                        D2D1::RoundedRect(D2D1::RectF(cx - 5.5f + c * 6.5f, cy - 5.5f + r * 6.5f,
+                                                      cx - 1.f + c * 6.5f, cy - 1.f + r * 6.5f), 1.f, 1.f),
+                        br, 1.4f);
+        } else if (idx == 1) {
+            // Engine / sunburst icon
+            rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), 3.2f, 3.2f), br, 1.5f);
+            for (int i = 0; i < 8; ++i) {
+                float a = i * 3.1415926f / 4.f;
+                rt->DrawLine(D2D1::Point2F(cx + std::cos(a) * 5.0f, cy + std::sin(a) * 5.0f),
+                             D2D1::Point2F(cx + std::cos(a) * 6.8f, cy + std::sin(a) * 6.8f),
+                             br, 1.4f, round_cap);
+            }
+        } else {
+            // Sliders icon
+            float ys[3] = {cy - 4.2f, cy, cy + 4.2f};
+            float kx[3] = {cx - 2.f, cx + 2.5f, cx - 0.5f};
+            for (int i = 0; i < 3; ++i) {
+                rt->DrawLine(D2D1::Point2F(cx - 6.f, ys[i]), D2D1::Point2F(cx + 6.f, ys[i]), br, 1.3f, round_cap);
+                br->SetColor(col(rgb));
+                rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(kx[i], ys[i]), 1.9f, 1.9f), br);
+            }
+        }
+    }
+
+    void draw_switch(float x, float y, bool on, bool hover, const ThemePalette& p) {
         float w = 40.f, h = 22.f;
-        uint32_t track = on ? (hover ? HEX_CYAN_H : HEX_CYAN) : (hover ? HEX_ELEVATED_H : 0x1E293B);
-        rrect(x, y, w, h, h * 0.5f, track, on ? 1.f : 1.f, on ? track : HEX_BORDER_HI, 0.8f, 1.f);
-        float kr = 7.5f;
+        uint32_t track = on ? p.accent : (hover ? p.rim_hi : p.toggle_off);
+        rrect(x, y, w, h, h * 0.5f, track, 1.f);
+        if (!on) {
+            rrect(x, y, w, h, h * 0.5f, 0, 0.f, p.rim, 0.8f, 1.f);
+        }
         float kx = on ? (x + w - 11.f) : (x + 11.f);
-        br->SetColor(col(on ? HEX_CYAN_DARK : 0xE2E8F0));
-        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(kx, y + h * 0.5f), kr, kr), br);
+        br->SetColor(col(0x000000, 0.18f));
+        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(kx, y + h * 0.5f + 1.f), 8.2f, 8.2f), br);
+        br->SetColor(col(0xFFFFFF));
+        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(kx, y + h * 0.5f), 8.2f, 8.2f), br);
+    }
+
+    void draw_mini_bubble(float cx, float cy, const ThemePalette& p, bool active) {
+        uint32_t ring = active ? p.active : p.accent;
+        rrect(cx - 18, cy - 17, 36, 36, 18, 0x000000, p.is_dark ? 0.28f : 0.06f);
+        br->SetColor(col(p.card_hi));
+        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), 17.f, 17.f), br);
+        br->SetColor(col(ring));
+        rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), 17.f, 17.f), br, 1.6f);
+        br->SetColor(col(p.text));
+        rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), 4.f, 4.f), br, 1.7f);
+        br->SetColor(col(ring));
+        rt->DrawLine(D2D1::Point2F(cx - 10.5f, cy), D2D1::Point2F(cx - 6.5f, cy), br, 1.8f, round_cap);
+        rt->DrawLine(D2D1::Point2F(cx + 6.5f, cy), D2D1::Point2F(cx + 10.5f, cy), br, 1.8f, round_cap);
     }
 };
 
@@ -213,7 +393,7 @@ static void set_edit_text(HWND h, const std::string& utf8) {
 }
 
 SettingsWindow::SettingsWindow() : impl_(new Impl()) {
-    last_status_ = "\xE5\xB0\xB1\xE7\xBB\xAA \xC2\xB7 \xE6\x8C\x89 Alt+Q \xE7\xBF\xBB\xE8\xAF\x91\xE5\xBD\x93\xE5\x89\x8D\xE5\xB1\x8F\xE5\xB9\x95\xEF\xBC\x8C" "Alt+W \xE6\xA1\x86\xE9\x80\x89\xE7\xBF\xBB\xE8\xAF\x91";
+    last_status_ = "\xE5\xB0\xB1\xE7\xBB\xAA";
 }
 
 SettingsWindow::~SettingsWindow() {
@@ -227,6 +407,30 @@ SettingsWindow::~SettingsWindow() {
     if (edit_bg_brush_) DeleteObject(edit_bg_brush_);
     delete impl_;
     impl_ = nullptr;
+}
+
+void SettingsWindow::apply_dwm_theme() {
+    if (!hwnd_) return;
+    auto cfg = service_.config();
+    auto p = get_palette(cfg.ui_theme);
+    BOOL dark = p.is_dark ? TRUE : FALSE;
+    DwmSetWindowAttribute(hwnd_, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, &dark, sizeof(dark));
+    COLORREF cap = to_colorref(p.rail);
+    DwmSetWindowAttribute(hwnd_, 35 /* DWMWA_CAPTION_COLOR */, &cap, sizeof(cap));
+    COLORREF bd = to_colorref(p.rim);
+    DwmSetWindowAttribute(hwnd_, 34 /* DWMWA_BORDER_COLOR */, &bd, sizeof(bd));
+}
+
+void SettingsWindow::refresh_edit_brush() {
+    auto cfg = service_.config();
+    auto p = get_palette(cfg.ui_theme);
+    edit_text_rgb_ = to_colorref(p.text);
+    edit_bg_rgb_ = to_colorref(p.track);
+    if (edit_bg_brush_) DeleteObject(edit_bg_brush_);
+    edit_bg_brush_ = CreateSolidBrush(edit_bg_rgb_);
+    if (edit_key_) InvalidateRect(edit_key_, nullptr, TRUE);
+    if (edit_url_) InvalidateRect(edit_url_, nullptr, TRUE);
+    if (edit_model_) InvalidateRect(edit_model_, nullptr, TRUE);
 }
 
 bool SettingsWindow::create(HINSTANCE hInst) {
@@ -261,15 +465,7 @@ bool SettingsWindow::create(HINSTANCE hInst) {
     int sy = (GetSystemMetrics(SM_CYSCREEN) - wh) / 2;
     SetWindowPos(hwnd_, nullptr, sx, sy, ww, wh, SWP_NOZORDER);
 
-    BOOL dark = TRUE;
-    DwmSetWindowAttribute(hwnd_, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, &dark, sizeof(dark));
-    COLORREF cap = RGB(9, 14, 23);
-    DwmSetWindowAttribute(hwnd_, 35 /* DWMWA_CAPTION_COLOR */, &cap, sizeof(cap));
-    COLORREF bd = RGB(31, 42, 62);
-    DwmSetWindowAttribute(hwnd_, 34 /* DWMWA_BORDER_COLOR */, &bd, sizeof(bd));
-
-    edit_bg_brush_ = CreateSolidBrush(RGB(11, 17, 28));
-    edit_font_ = CreateFontW(-MulDiv(13, dpi_, 96), 0, 0, 0, FW_NORMAL, 0, 0, 0,
+    edit_font_ = CreateFontW(-MulDiv(12, dpi_, 96), 0, 0, 0, FW_NORMAL, 0, 0, 0,
                              DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Microsoft YaHei UI");
 
     for (const auto& l : list_installed_ocr_languages()) {
@@ -277,21 +473,24 @@ bool SettingsWindow::create(HINSTANCE hInst) {
         if (l.tag.rfind("ja", 0) == 0) has_ja_ocr_ = true;
     }
 
+    auto cfg = service_.config();
+    std::wstring pdir = cfg.packs_dir.empty() ? default_packs_dir() : utf8_to_wide(cfg.packs_dir);
+    has_bundled_ja_ocr_ = has_bundled_ocr("ja", pdir);
+
+    apply_dwm_theme();
+    refresh_edit_brush();
+
     overlay_.create(hInst);
     service_.attach_notify_window(hwnd_);
     hooks_.set_active_check([this]() { return overlay_.is_visible(); });
-    auto cfg = service_.config();
     hooks_.set_enabled(cfg.dismiss_on_wheel, cfg.dismiss_on_click, cfg.dismiss_on_window_switch);
     hooks_.install(hInst, hwnd_, [this](const char* r) { clear_overlay(r); });
 
     bubble_.create(
         hInst, cfg.bubble_x, cfg.bubble_y,
         [this]() {
-            if (busy_ || overlay_.is_visible()) {
-                clear_overlay("bubble_cancel");
-            } else {
-                trigger_fullscreen();
-            }
+            if (busy_ || overlay_.is_visible()) clear_overlay("bubble_cancel");
+            else trigger_fullscreen();
         },
         [this]() { show_tray_menu(); },
         [this](int bx, int by) {
@@ -300,12 +499,14 @@ bool SettingsWindow::create(HINSTANCE hInst) {
             c.bubble_y = by;
             service_.set_config(c);
         });
+    bubble_.set_theme(cfg.ui_theme);
     hooks_.set_ignore_hwnd_2(bubble_.hwnd());
     bubble_.set_visible(cfg.show_bubble);
 
     layout_hits();
     create_edits();
     sync_edits_from_config();
+    update_edit_visibility();
     register_hotkeys();
     add_tray_icon();
     return true;
@@ -321,39 +522,47 @@ void SettingsWindow::layout_hits() {
     auto add = [&](HitId id, float x, float y, float w, float h) {
         hits_.push_back({id, x, y, w, h});
     };
-    // Action bar (card y=84..156)
-    add(HIT_BTN_FULL, 34, 98, 206, 44);
-    add(HIT_BTN_REGION, 250, 98, 166, 44);
-    add(HIT_BTN_CLEAR, 426, 98, 100, 44);
 
-    // Engine segmented control (card y=170..294)
-    add(HIT_TAB_OFFLINE, 40, 206, 238, 34);
-    add(HIT_TAB_ONLINE, 282, 206, 238, 34);
+    // Left sidebar nav (x=14, w=144)
+    add(HIT_NAV_OVERVIEW, 14, 78, 144, 36);
+    add(HIT_NAV_ENGINE, 14, 120, 144, 36);
+    add(HIT_NAV_PREFS, 14, 162, 144, 36);
 
-    // Offline direction pills OR online dropdowns (y=252..282)
-    add(HIT_DIR_EN_ZH, 40, 250, 238, 32);
-    add(HIT_DIR_JA_ZH, 282, 250, 238, 32);
-    add(HIT_DD_SRC, 36, 249, 212, 34);
-    add(HIT_BTN_SWAP, 258, 249, 44, 34);
-    add(HIT_DD_DST, 312, 249, 212, 34);
+    // Content column starts at x=200, width=432
+    // TAB 0: OVERVIEW
+    add(HIT_BTN_FULL, 200, 96, 250, 54);
+    add(HIT_BTN_REGION, 462, 96, 170, 54);
+    add(HIT_LINK_ENGINE, 480, 180, 136, 24);
+    add(HIT_SRC_LANG, 216, 212, 176, 40);
+    add(HIT_BTN_SWAP, 400, 212, 32, 40);
+    add(HIT_DST_LANG, 440, 212, 176, 40);
+    add(HIT_SW_BUBBLE_QUICK, 574, 336, 44, 30);
 
-    // Online API presets (card y=308..490)
-    float px = 36.f;
-    const float pws[5] = {84.f, 94.f, 94.f, 70.f, 98.f};
+    // TAB 1: ENGINE
+    add(HIT_SEG_ONLINE, 203, 99, 213, 34);
+    add(HIT_SEG_OFFLINE, 416, 99, 213, 34);
+    float px = 200.f;
+    const float pws[5] = {78.f, 82.f, 82.f, 64.f, 94.f};
     for (int i = 0; i < 5; ++i) {
-        add(static_cast<HitId>(HIT_PRESET_0 + i), px, 344, pws[i], 28);
-        px += pws[i] + 12.f;
+        add(static_cast<HitId>(HIT_PRESET_0 + i), px, 152, pws[i], 30);
+        px += pws[i] + 8.f;
     }
-    add(HIT_BTN_SAVE_API, 434, 446, 90, 30);
+    add(HIT_BTN_SAVE_API, 542, 224, 74, 34);
+    add(HIT_TOGGLE_ADVANCED, 216, 272, 260, 26);
 
-    // 4 balanced toggle switches (card y=504..564, x=34..526 => 120px each)
-    add(HIT_SW_WHEEL, 34, 514, 118, 40);
-    add(HIT_SW_CLICK, 158, 514, 118, 40);
-    add(HIT_SW_SWITCH, 282, 514, 118, 40);
-    add(HIT_SW_BUBBLE, 406, 514, 118, 40);
+    // Offline pack rows
+    add(HIT_PACK_EN_ZH, 200, 152, 432, 66);
+    add(HIT_PACK_JA_ZH, 200, 219, 432, 66);
 
-    // Footer cache clear (card y=578..636)
-    add(HIT_BTN_CLEAR_CACHE, 434, 589, 90, 26);
+    // TAB 2: PREFS
+    add(HIT_SW_WHEEL, 572, 111, 44, 28);
+    add(HIT_SW_CLICK, 572, 165, 44, 28);
+    add(HIT_SW_SWITCH, 572, 219, 44, 28);
+    add(HIT_SW_BUBBLE, 572, 273, 44, 28);
+    add(HIT_THEME_MICA, 355, 333, 86, 30);
+    add(HIT_THEME_OBSIDIAN, 445, 333, 86, 30);
+    add(HIT_THEME_PAPER, 535, 333, 86, 30);
+    add(HIT_BTN_CLEAR_CACHE, 520, 390, 112, 26);
 }
 
 LRESULT CALLBACK SettingsWindow::edit_subclass_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam, UINT_PTR uid, DWORD_PTR data) {
@@ -378,20 +587,24 @@ void SettingsWindow::create_edits() {
         int w = MulDiv(static_cast<int>(std::lround(lw)), dpi_, 96);
         int h = MulDiv(static_cast<int>(std::lround(lh)), dpi_, 96);
         HWND e = CreateWindowExW(0, L"EDIT", L"",
-                                 WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL | WS_TABSTOP | extra,
+                                 WS_CHILD | ES_AUTOHSCROLL | WS_TABSTOP | extra,
                                  x, y, w, h, hwnd_, reinterpret_cast<HMENU>(600 + uid), hInst_, nullptr);
         SendMessageW(e, WM_SETFONT, reinterpret_cast<WPARAM>(edit_font_), TRUE);
         SetWindowSubclass(e, edit_subclass_proc, uid, reinterpret_cast<DWORD_PTR>(this));
         return e;
     };
-    edit_key_ = mk(124, 389, 390, 20, 0, ES_PASSWORD);
-    edit_url_ = mk(124, 421, 390, 20, 1);
-    edit_model_ = mk(124, 452, 294, 20, 2);
-    SendMessageW(edit_key_, EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(L"\x5728\x6B64\x7C98\x8D34 sk-... \x5BC6\x94A5"));
+    edit_key_ = mk(224, 232, 302, 18, 0, ES_PASSWORD);
+    edit_url_ = mk(224, 312, 184, 18, 1);
+    edit_model_ = mk(426, 312, 184, 18, 2);
+    SendMessageW(edit_key_, EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(L"\x7C98\x8D34 sk-... \x5BC6\x94A5"));
 }
 
 void SettingsWindow::update_edit_visibility() {
-    // Keep edits always accessible inside API card
+    auto cfg = service_.config();
+    bool show_online = (active_tab_ == NAV_ENGINE && cfg.engine == EngineMode::Online);
+    ShowWindow(edit_key_, show_online ? SW_SHOW : SW_HIDE);
+    ShowWindow(edit_url_, (show_online && show_advanced_api_) ? SW_SHOW : SW_HIDE);
+    ShowWindow(edit_model_, (show_online && show_advanced_api_) ? SW_SHOW : SW_HIDE);
     InvalidateRect(hwnd_, nullptr, FALSE);
 }
 
@@ -410,11 +623,26 @@ void SettingsWindow::pull_edits_into_config(AppConfig& cfg) {
 
 SettingsWindow::HitId SettingsWindow::hit_test(float lx, float ly) const {
     auto cfg = service_.config();
-    bool is_offline = (cfg.engine == EngineMode::Offline);
+    bool online = (cfg.engine == EngineMode::Online);
     for (const auto& r : hits_) {
-        if (is_offline && (r.id == HIT_DD_SRC || r.id == HIT_BTN_SWAP || r.id == HIT_DD_DST)) continue;
-        if (!is_offline && (r.id == HIT_DIR_EN_ZH || r.id == HIT_DIR_JA_ZH)) continue;
-        if (r.contains(lx, ly)) return r.id;
+        // Sidebar always active
+        if (r.id >= HIT_NAV_OVERVIEW && r.id <= HIT_NAV_PREFS) {
+            if (r.contains(lx, ly)) return r.id;
+            continue;
+        }
+        if (active_tab_ == NAV_OVERVIEW) {
+            if (r.id >= HIT_BTN_FULL && r.id <= HIT_SW_BUBBLE_QUICK && r.contains(lx, ly)) return r.id;
+        } else if (active_tab_ == NAV_ENGINE) {
+            if (r.id == HIT_SEG_ONLINE || r.id == HIT_SEG_OFFLINE) {
+                if (r.contains(lx, ly)) return r.id;
+            } else if (online && r.id >= HIT_PRESET_0 && r.id <= HIT_TOGGLE_ADVANCED) {
+                if (r.contains(lx, ly)) return r.id;
+            } else if (!online && (r.id == HIT_PACK_EN_ZH || r.id == HIT_PACK_JA_ZH)) {
+                if (r.contains(lx, ly)) return r.id;
+            }
+        } else if (active_tab_ == NAV_PREFS) {
+            if (r.id >= HIT_SW_WHEEL && r.id <= HIT_BTN_CLEAR_CACHE && r.contains(lx, ly)) return r.id;
+        }
     }
     return HIT_NONE;
 }
@@ -423,172 +651,257 @@ void SettingsWindow::paint_d2d() {
     if (!impl_->ensure_rt(hwnd_, dpi_)) return;
     auto& g = *impl_;
     auto cfg = service_.config();
-    bool is_offline = (cfg.engine == EngineMode::Offline);
+    auto p = get_palette(cfg.ui_theme);
+    bool online = (cfg.engine == EngineMode::Online);
 
-    auto is_hov = [&](HitId id) { return hover_id_ == id; };
-    auto is_prs = [&](HitId id) { return press_id_ == id; };
+    auto hov = [&](HitId id) { return hover_id_ == id; };
+    auto prs = [&](HitId id) { return press_id_ == id; };
 
     g.rt->BeginDraw();
-    g.rt->Clear(col(HEX_BG));
+    g.rt->Clear(col(p.bg));
 
-    // Subtle top ambient teal glow
-    g.rrect(22, 16, 46, 46, 12, HEX_CYAN, 0.08f);
-    g.draw_brand_icon(24, 18, 42);
+    // ============ LEFT SIDEBAR RAIL ============
+    g.br->SetColor(col(p.rail));
+    g.rt->FillRectangle(D2D1::RectF(0, 0, RAIL_W, static_cast<float>(WIN_LOGICAL_H)), g.br);
+    g.br->SetColor(col(p.rim));
+    g.rt->DrawLine(D2D1::Point2F(RAIL_W, 0), D2D1::Point2F(RAIL_W, static_cast<float>(WIN_LOGICAL_H)), g.br, 1.f);
 
-    g.text(L"ScreenLens", 78, 17, 132, 28, g.f_title, HEX_TEXT);
-    g.rrect(206, 22, 74, 20, 6, HEX_CYAN_DIM, 1.f, HEX_CYAN_BD, 0.9f, 1.f);
-    g.text(L"Desktop", 206, 21, 74, 21, g.f_badge, HEX_CYAN, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
-    g.text(L"\x5C4F\x5E55\x539F\x4F4D\x7FFB\x8BD1 \x00B7 \x78E8\x7802\x73BB\x7483 \x00B7 \x6EDA\x8F6E\x79D2\x9690", 79, 44, 300, 18, g.f_sub, HEX_MUTED);
+    // Brand lockup
+    g.draw_brand_squircle(20, 20, 32, p);
+    g.text(L"ScreenLens", 60, 19, 98, 20, g.f_brand, p.text);
+    g.text(L"v0.2.1", 60, 38, 60, 14, g.f_ver, p.muted);
 
-    // Top-right live status pill
-    uint32_t st_col = last_status_err_ ? HEX_DANGER : (busy_ ? HEX_VIOLET : HEX_CYAN);
-    uint32_t st_bg = last_status_err_ ? 0x2B1418 : (busy_ ? HEX_VIOLET_DIM : HEX_CYAN_DIM);
-    uint32_t st_bd = last_status_err_ ? 0x6E2731 : (busy_ ? HEX_VIOLET_BD : HEX_CYAN_BD);
-    std::wstring st_txt = last_status_err_ ? L"\x5F02\x5E38" : (busy_ ? L"\x7FFB\x8BD1\x4E2D" : L"\x5DF2\x5C31\x7EEA");
-    g.rrect(460, 26, 78, 26, 13, st_bg, 1.f, st_bd, 0.9f, 1.f);
-    g.br->SetColor(col(st_col));
-    g.rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(475.f, 39.f), 3.5f, 3.5f), g.br);
-    g.text(st_txt, 481, 26, 52, 26, g.f_badge, st_col, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
-
-    // Card 1: Hero Quick Actions
-    g.rrect(20, 84, 520, 72, 16, HEX_CARD, 1.f, HEX_CARD_BORDER, 1.f, 1.f);
-    {
-        uint32_t bg = is_prs(HIT_BTN_FULL) ? 0x2AC5B4 : (is_hov(HIT_BTN_FULL) ? HEX_CYAN_H : HEX_CYAN);
-        g.rrect(34, 98, 206, 44, 11, bg, 1.f);
-        g.text(L"\x7FFB\x8BD1\x5F53\x524D\x5C4F\x5E55", 50, 98, 122, 44, g.f_btn, HEX_CYAN_DARK, 1.f, DWRITE_TEXT_ALIGNMENT_LEADING);
-        g.rrect(176, 109, 50, 22, 6, HEX_CYAN_DARK, 0.16f);
-        g.text(L"Alt+Q", 176, 109, 50, 22, g.f_badge, HEX_CYAN_DARK, 0.9f, DWRITE_TEXT_ALIGNMENT_CENTER);
-    }
-    {
-        uint32_t bg = is_hov(HIT_BTN_REGION) ? 0x153B42 : HEX_CYAN_DIM;
-        g.rrect(250, 98, 166, 44, 11, bg, 1.f, HEX_CYAN_BD, 1.f, 1.f);
-        g.text(L"\x6846\x9009\x7FFB\x8BD1", 264, 98, 86, 44, g.f_btn, HEX_CYAN, 1.f, DWRITE_TEXT_ALIGNMENT_LEADING);
-        g.rrect(352, 109, 50, 22, 6, HEX_CYAN, 0.15f);
-        g.text(L"Alt+W", 352, 109, 50, 22, g.f_badge, HEX_CYAN, 0.95f, DWRITE_TEXT_ALIGNMENT_CENTER);
-    }
-    {
-        uint32_t bg = is_hov(HIT_BTN_CLEAR) ? HEX_ELEVATED_H : HEX_ELEVATED;
-        g.rrect(426, 98, 100, 44, 11, bg, 1.f, HEX_BORDER_HI, 0.9f, 1.f);
-        g.text(L"\x6E05\x9664", 436, 98, 42, 44, g.f_btn, HEX_TEXT_2, 1.f, DWRITE_TEXT_ALIGNMENT_LEADING);
-        g.rrect(478, 109, 36, 22, 6, HEX_BG, 0.7f, HEX_BORDER_HI, 0.6f, 1.f);
-        g.text(L"Esc", 478, 109, 36, 22, g.f_badge, HEX_MUTED, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
-    }
-
-    // Card 2: Engine & Language Direction
-    g.rrect(20, 170, 520, 124, 16, HEX_CARD, 1.f, HEX_CARD_BORDER, 1.f, 1.f);
-    g.text(L"\x7FFB\x8BD1\x5F15\x64CE\x4E0E\x65B9\x5411", 36, 178, 220, 22, g.f_sec, HEX_TEXT);
-    // Segmented track
-    g.rrect(36, 202, 488, 42, 11, HEX_TRACK, 1.f, HEX_CARD_BORDER, 1.f, 1.f);
-    if (is_offline) {
-        g.rrect(40, 206, 238, 34, 8, HEX_VIOLET_DIM, 1.f, HEX_VIOLET_BD, 1.f, 1.f);
-    } else if (is_hov(HIT_TAB_OFFLINE)) {
-        g.rrect(40, 206, 238, 34, 8, HEX_ELEVATED, 0.7f);
-    }
-    if (!is_offline) {
-        g.rrect(282, 206, 238, 34, 8, HEX_CYAN_DIM, 1.f, HEX_CYAN_BD, 1.f, 1.f);
-    } else if (is_hov(HIT_TAB_ONLINE)) {
-        g.rrect(282, 206, 238, 34, 8, HEX_ELEVATED, 0.7f);
-    }
-    g.text(L"\x79BB\x7EBF\x6A21\x578B \x00B7 \x672C\x673A", 40, 206, 238, 34, g.f_btn,
-           is_offline ? HEX_VIOLET_TXT : HEX_MUTED, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
-    g.text(L"\x5728\x7EBF API \x00B7 \x6D41\x5F0F", 282, 206, 238, 34, g.f_btn,
-           !is_offline ? HEX_CYAN : HEX_MUTED, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
-
-    if (is_offline) {
-        g.rrect(36, 248, 488, 36, 10, HEX_TRACK, 1.f, HEX_CARD_BORDER, 0.9f, 1.f);
-        bool ja = (cfg.offline_direction == "ja->zh");
-        if (!ja) g.rrect(40, 250, 238, 32, 7, HEX_ELEVATED_H, 1.f, HEX_BORDER_HI, 1.f, 1.f);
-        else if (is_hov(HIT_DIR_EN_ZH)) g.rrect(40, 250, 238, 32, 7, HEX_ELEVATED, 0.7f);
-        if (ja) g.rrect(282, 250, 238, 32, 7, HEX_ELEVATED_H, 1.f, HEX_BORDER_HI, 1.f, 1.f);
-        else if (is_hov(HIT_DIR_JA_ZH)) g.rrect(282, 250, 238, 32, 7, HEX_ELEVATED, 0.7f);
-        g.text(L"\x82F1\x8BED  \x2192  \x4E2D\x6587", 40, 250, 238, 32, g.f_chip,
-               !ja ? HEX_TEXT : HEX_MUTED, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
-        g.text(L"\x65E5\x8BED  \x2192  \x4E2D\x6587", 282, 250, 238, 32, g.f_chip,
-               ja ? HEX_TEXT : HEX_MUTED, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
-    } else {
-        g.rrect(36, 249, 212, 34, 9, is_hov(HIT_DD_SRC) ? HEX_ELEVATED : HEX_TRACK, 1.f, HEX_BORDER_HI, 0.9f, 1.f);
-        g.text(utf8_to_wide(language_label(cfg.online_source)) + L"  \x25BE", 36, 249, 212, 34, g.f_chip, HEX_TEXT, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
-        bool can_swap = (cfg.online_source != "auto");
-        g.rrect(258, 249, 44, 34, 9, is_hov(HIT_BTN_SWAP) ? HEX_ELEVATED_H : HEX_ELEVATED, 1.f, HEX_BORDER_HI, 0.8f, 1.f);
-        g.text(L"\x21C4", 258, 249, 44, 34, g.f_btn, can_swap ? HEX_CYAN : HEX_SUBTLE, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
-        g.rrect(312, 249, 212, 34, 9, is_hov(HIT_DD_DST) ? HEX_CYAN_DIM : HEX_TRACK, 1.f, HEX_CYAN_BD, 0.95f, 1.f);
-        g.text(utf8_to_wide(language_label(cfg.online_target)) + L"  \x25BE", 312, 249, 212, 34, g.f_chip, HEX_CYAN, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
-    }
-
-    // Card 3: Online API Presets & Credentials
-    g.rrect(20, 308, 520, 182, 16, HEX_CARD, 1.f, HEX_CARD_BORDER, 1.f, 1.f);
-    g.text(L"\x5728\x7EBF API \x914D\x7F6E", 36, 316, 160, 22, g.f_sec, HEX_TEXT);
-    g.text(L"\x70B9\x9009\x5382\x5546\x81EA\x52A8\x586B\x5165\xFF0C\x53EA\x9700\x7C98\x8D34\x5BC6\x94A5", 200, 317, 324, 20, g.f_small, HEX_SUBTLE, 1.f, DWRITE_TEXT_ALIGNMENT_TRAILING);
-
-    const auto& presets = vendor_presets();
-    float px = 36.f;
-    const float pws[5] = {84.f, 94.f, 94.f, 70.f, 98.f};
-    for (int i = 0; i < 5 && i < static_cast<int>(presets.size()); ++i) {
-        HitId hid = static_cast<HitId>(HIT_PRESET_0 + i);
-        bool active = (cfg.api_base_url.rfind(presets[i].base_url, 0) == 0);
-        uint32_t bg = active ? HEX_CYAN_DIM : (is_hov(hid) ? HEX_ELEVATED : HEX_TRACK);
-        uint32_t bd = active ? HEX_CYAN : (is_hov(hid) ? HEX_BORDER_HI : HEX_CARD_BORDER);
-        g.rrect(px, 344, pws[i], 28, 14, bg, 1.f, bd, 1.f, 1.f);
-        g.text(utf8_to_wide(presets[i].name), px, 344, pws[i], 28, g.f_chip, active ? HEX_CYAN : HEX_TEXT_2, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
-        px += pws[i] + 12.f;
-    }
-
-    // Input frames around borderless EDIT controls
-    auto draw_input_row = [&](const wchar_t* label, float y, float frame_w, int idx) {
-        g.text(label, 36, y, 80, 30, g.f_small, HEX_MUTED);
-        bool foc = (focused_edit_ == idx);
-        g.rrect(116, y, frame_w, 30, 8, HEX_TRACK, 1.f, foc ? HEX_CYAN : HEX_BORDER_HI, foc ? 1.f : 0.8f, foc ? 1.3f : 1.f);
+    // Nav items
+    const wchar_t* nav_labels[3] = {
+        L"\x6982\x89C8",
+        L"\x5F15\x64CE\x4E0E\x6A21\x578B",
+        L"\x504F\x597D\x8BBE\x7F6E",
     };
-    draw_input_row(L"API Key", 384, 408, 0);
-    draw_input_row(L"Base URL", 416, 408, 1);
-    draw_input_row(L"Model", 447, 310, 2);
+    const HitId nav_ids[3] = {HIT_NAV_OVERVIEW, HIT_NAV_ENGINE, HIT_NAV_PREFS};
+    for (int i = 0; i < 3; ++i) {
+        float ny = 78.f + i * 42.f;
+        bool sel = (static_cast<int>(active_tab_) == i);
+        if (sel) {
+            g.plate(14, ny, 144, 36, 10, p, true);
+        } else if (hov(nav_ids[i])) {
+            g.rrect(14, ny, 144, 36, 10, p.hover, 1.f);
+        }
+        uint32_t fg = sel ? p.text : p.muted;
+        g.draw_nav_icon(i, 33, ny + 18, sel ? p.accent : p.muted);
+        g.text(nav_labels[i], 50, ny, 100, 36, g.f_nav, fg);
+    }
 
-    g.rrect(434, 447, 90, 30, 8, is_hov(HIT_BTN_SAVE_API) ? HEX_CYAN_H : HEX_CYAN, 1.f);
-    g.text(L"\x4FDD\x5B58", 434, 447, 90, 30, g.f_btn, HEX_CYAN_DARK, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
+    // Bottom live status chip in sidebar
+    g.rrect(14, 392, 144, 36, 10, p.track, 1.f);
+    bool ov_vis = overlay_.is_visible();
+    uint32_t dot_col = last_status_err_ ? p.danger : ((busy_ || ov_vis) ? p.active : p.accent);
+    std::wstring st_txt = last_status_err_ ? L"\x5F02\x5E38"
+                        : busy_ ? L"\x7FFB\x8BD1\x4E2D"
+                        : ov_vis ? L"\x8BD1\x6587\x663E\x793A"
+                        : L"\x5F85\x547D\x4E2D";
+    g.br->SetColor(col(dot_col));
+    g.rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(28.f, 410.f), 3.6f, 3.6f), g.br);
+    g.text(st_txt, 38, 392, 74, 36, g.f_small, p.text_2);
+    g.text(std::to_wstring(service_.cache_size()), 110, 392, 36, 36, g.f_small, p.muted, 1.f, DWRITE_TEXT_ALIGNMENT_TRAILING);
 
-    // Card 4: 4 modern Toggle Switches
-    g.rrect(20, 504, 520, 60, 16, HEX_CARD, 1.f, HEX_CARD_BORDER, 1.f, 1.f);
-    auto draw_sw_item = [&](float x, const wchar_t* lbl, bool on, HitId id) {
-        g.text(lbl, x + 4, 514, 68, 40, g.f_small, on ? HEX_TEXT : HEX_MUTED);
-        g.draw_toggle(x + 70, 523, on, is_hov(id));
-    };
-    draw_sw_item(34, L"\x6EDA\x8F6E\x79D2\x9690", cfg.dismiss_on_wheel, HIT_SW_WHEEL);
-    draw_sw_item(158, L"\x70B9\x51FB\x79D2\x9690", cfg.dismiss_on_click, HIT_SW_CLICK);
-    draw_sw_item(282, L"\x5207\x7A97\x79D2\x9690", cfg.dismiss_on_window_switch, HIT_SW_SWITCH);
-    draw_sw_item(406, L"\x60AC\x6D6E\x7403", cfg.show_bubble, HIT_SW_BUBBLE);
+    // ============ RIGHT CONTENT HEADER ============
+    const wchar_t* title = L"\x6982\x89C8";
+    const wchar_t* sub = L"\x5355\x51FB\x60AC\x6D6E\x7403\x6216\x6309\x5FEB\x6377\x952E\xFF0C\x5373\x523B\x5728\x539F\x6587\x4E0A\x6D6E\x73B0\x8BD1\x6587";
+    if (active_tab_ == NAV_ENGINE) {
+        title = L"\x5F15\x64CE\x4E0E\x6A21\x578B";
+        sub = L"\x5728\x7EBF\x901F\x5EA6\x66F4\x5FEB\xFF0C\x79BB\x7EBF\x652F\x6301\x65AD\x7F51\x4E0E\x5185\x7F6E\x65E5\x8BED\x8BC6\x522B";
+    } else if (active_tab_ == NAV_PREFS) {
+        title = L"\x504F\x597D\x8BBE\x7F6E";
+        sub = L"\x7EC6\x8C03\x81EA\x52A8\x9690\x85CF\x884C\x4E3A\x3001\x5916\x89C2\x6750\x8D28\x4E0E\x672C\x5730\x7F13\x5B58";
+    }
+    g.text(title, 200, 26, 260, 26, g.f_h1, p.text);
+    g.text(sub, 200, 52, 430, 20, g.f_sub, p.muted);
 
-    // Card 5: Diagnostics Footer
-    g.rrect(20, 578, 520, 58, 16, HEX_CARD, 1.f, HEX_CARD_BORDER, 1.f, 1.f);
-    auto packs = service_.installed_packs();
-    std::wstring pinfo = L"\x79BB\x7EBF\x5305: ";
-    if (packs.empty()) pinfo += L"\x672A\x627E\x5230 packs/";
-    else {
-        for (size_t i = 0; i < packs.size(); ++i) {
-            if (i > 0) pinfo += L" \x00B7 ";
-            pinfo += utf8_to_wide(packs[i].id);
+    // ============ TAB 0: OVERVIEW ============
+    if (active_tab_ == NAV_OVERVIEW) {
+        // Primary CTA button (flat inline shortcut hint — NO keycap button look!)
+        g.grad_cta(200, 96, 250, 54, 13, p, hov(HIT_BTN_FULL), prs(HIT_BTN_FULL));
+        std::wstring cta_lbl = (busy_ || ov_vis) ? L"\x6E05\x9664\x5F53\x524D\x8BD1\x6587" : L"\x7FFB\x8BD1\x5F53\x524D\x5C4F\x5E55";
+        g.text(cta_lbl, 218, 96, 152, 54, g.f_btn, p.accent_fg);
+        g.text(L"\x6309 Alt+Q", 360, 96, 74, 54, g.f_hint, p.accent_fg, 0.78f, DWRITE_TEXT_ALIGNMENT_TRAILING);
+
+        // Secondary Region button (flat inline shortcut hint — NO keycap button look!)
+        g.plate(462, 96, 170, 54, 13, p, true);
+        if (hov(HIT_BTN_REGION)) g.rrect(462, 96, 170, 54, 13, p.hover, 0.65f, p.rim_hi, 1.f, 1.f);
+        g.text(L"\x6846\x9009\x533A\x57DF", 476, 96, 86, 54, g.f_btn, p.text);
+        g.text(L"\x6309 Alt+W", 548, 96, 70, 54, g.f_hint, p.muted, 0.90f, DWRITE_TEXT_ALIGNMENT_TRAILING);
+
+        // Language Direction Plate
+        g.plate(200, 170, 432, 134, 14, p);
+        g.text(L"\x8BED\x8A00\x65B9\x5411", 216, 180, 120, 22, g.f_small, p.muted);
+        std::wstring eng_sum;
+        if (online) {
+            std::string vname = "OpenAI";
+            for (const auto& pr : vendor_presets()) {
+                if (cfg.api_base_url.rfind(pr.base_url, 0) == 0) { vname = pr.name; break; }
+            }
+            eng_sum = utf8_to_wide(vname) + L" \x00B7 \x5728\x7EBF \x203A";
+        } else {
+            eng_sum = (cfg.offline_direction == "ja->zh" ? L"ja-zh" : L"nllb-200") + std::wstring(L" \x00B7 \x79BB\x7EBF \x203A");
+        }
+        g.text(eng_sum, 440, 180, 176, 22, g.f_small, p.accent, hov(HIT_LINK_ENGINE) ? 0.72f : 1.f, DWRITE_TEXT_ALIGNMENT_TRAILING);
+
+        std::string src_c = online ? cfg.online_source : (cfg.offline_direction == "ja->zh" ? "ja" : "en");
+        std::string dst_c = online ? cfg.online_target : "zh";
+
+        // Source pill
+        g.rrect(216, 212, 176, 40, 10, hov(HIT_SRC_LANG) ? p.hover : p.card_hi, 1.f, p.rim, 1.f, 1.f);
+        g.text(utf8_to_wide(language_label(src_c)) + L"  \x25BE", 216, 212, 176, 40, g.f_body, p.text, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
+
+        // Swap button
+        g.rrect(400, 216, 32, 32, 9, hov(HIT_BTN_SWAP) ? p.hover : p.track, 1.f);
+        bool can_swap = online && cfg.online_source != "auto";
+        g.text(L"\x21C4", 400, 216, 32, 32, g.f_body, can_swap ? p.text_2 : p.muted, can_swap ? 1.f : 0.45f, DWRITE_TEXT_ALIGNMENT_CENTER);
+
+        // Target accent-soft pill
+        g.rrect(440, 212, 176, 40, 10, p.accent_soft, p.accent_soft_a, p.accent, 0.30f, 1.f);
+        g.text(utf8_to_wide(language_label(dst_c)) + (online ? L"  \x25BE" : L""), 440, 212, 176, 40, g.f_body, p.accent, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
+
+        // Hairline divider + OCR status row
+        g.br->SetColor(col(p.rim));
+        g.rt->DrawLine(D2D1::Point2F(216, 266), D2D1::Point2F(616, 266), g.br, 1.f);
+        std::wstring ocr_note = has_bundled_ja_ocr_
+            ? L"\x2713  \x5DF2\x5185\x7F6E\x65E5\x8BED\x79BB\x7EBF\x8BC6\x522B"
+            : (has_ja_ocr_ ? L"\x2713  \x7CFB\x7EDF OCR \x5C31\x7EEA" : L"\x7F3A\x65E5\x8BED OCR\xFF0C\x8BF7\x68C0\x67E5 packs/ja-zh");
+        g.text(ocr_note, 216, 270, 300, 28, g.f_small, (has_bundled_ja_ocr_ || has_ja_ocr_) ? p.muted : p.danger);
+        if (last_status_err_) {
+            g.text(utf8_to_wide(last_status_), 216, 390, 416, 24, g.f_small, p.danger);
+        }
+
+        // Quick Floating Bubble Plate
+        g.plate(200, 320, 432, 62, 14, p);
+        g.draw_mini_bubble(234, 351, p, busy_ || ov_vis);
+        g.text(L"\x7F6E\x9876\x60AC\x6D6E\x7403", 264, 330, 220, 22, g.f_body, p.text);
+        g.text(L"\x70B9\x4E00\x4E0B\x7FFB\x8BD1\xFF0C\x518D\x70B9\x53D6\x6D88 \x00B7 \x53EF\x8DE8\x5C4F\x62D6\x52A8", 264, 352, 290, 20, g.f_small, p.muted);
+        g.draw_switch(576, 340, cfg.show_bubble, hov(HIT_SW_BUBBLE_QUICK), p);
+    }
+
+    // ============ TAB 1: ENGINE & MODELS ============
+    if (active_tab_ == NAV_ENGINE) {
+        // Machined recessed segmented switch
+        g.rrect(200, 96, 432, 40, 11, p.track, 1.f, p.rim, 0.7f, 1.f);
+        float tx = online ? 203.f : 416.f;
+        g.plate(tx, 99, 213, 34, 8, p, true);
+        g.text(L"\x5728\x7EBF AI", 203, 99, 213, 34, g.f_body, online ? p.text : p.muted, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
+        g.text(L"\x79BB\x7EBF\x6A21\x578B", 416, 99, 213, 34, g.f_body, !online ? p.text : p.muted, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
+
+        if (online) {
+            const auto& presets = vendor_presets();
+            float px = 200.f;
+            const float pws[5] = {78.f, 82.f, 82.f, 64.f, 94.f};
+            for (int i = 0; i < 5 && i < static_cast<int>(presets.size()); ++i) {
+                HitId hid = static_cast<HitId>(HIT_PRESET_0 + i);
+                bool act = (cfg.api_base_url.rfind(presets[i].base_url, 0) == 0);
+                if (act) {
+                    g.rrect(px, 152, pws[i], 30, 9, p.accent_soft, p.accent_soft_a, p.accent, 0.40f, 1.f);
+                } else {
+                    g.rrect(px, 152, pws[i], 30, 9, hov(hid) ? p.hover : p.track, 1.f);
+                }
+                g.text(utf8_to_wide(presets[i].name), px, 152, pws[i], 30, g.f_chip, act ? p.accent : p.text_2, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
+                px += pws[i] + 8.f;
+            }
+
+            float card_h = show_advanced_api_ ? 148.f : 106.f;
+            g.plate(200, 198, 432, card_h, 14, p);
+            g.text(L"API Key", 216, 206, 120, 18, g.f_small, p.text_2);
+            // Input frame around edit_key_
+            g.rrect(216, 226, 318, 32, 9, p.track, 1.f, focused_edit_ == 0 ? p.accent : p.rim, 1.f, focused_edit_ == 0 ? 1.4f : 1.f);
+            // Save CTA
+            g.grad_cta(542, 226, 74, 32, 9, p, hov(HIT_BTN_SAVE_API), prs(HIT_BTN_SAVE_API));
+            g.text(L"\x4FDD\x5B58", 542, 226, 74, 32, g.f_chip, p.accent_fg, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
+
+            // Divider + collapsible advanced toggle
+            g.br->SetColor(col(p.rim));
+            g.rt->DrawLine(D2D1::Point2F(216, 268), D2D1::Point2F(616, 268), g.br, 1.f);
+            std::wstring adv = (show_advanced_api_ ? L"\x25BE  " : L"\x25B8  ") +
+                               std::wstring(L"\x81EA\x5B9A\x4E49\x63A5\x53E3\x5730\x5740\x4E0E\x6A21\x578B\xFF08\x9AD8\x7EA7\xFF09");
+            g.text(adv, 216, 272, 280, 26, g.f_small, hov(HIT_TOGGLE_ADVANCED) ? p.text : p.muted);
+
+            if (show_advanced_api_) {
+                g.rrect(216, 306, 200, 30, 8, p.track, 1.f, focused_edit_ == 1 ? p.accent : p.rim, 1.f, focused_edit_ == 1 ? 1.3f : 1.f);
+                g.rrect(424, 306, 192, 30, 8, p.track, 1.f, focused_edit_ == 2 ? p.accent : p.rim, 1.f, focused_edit_ == 2 ? 1.3f : 1.f);
+            }
+        } else {
+            // Clean hairline-divided offline pack rows
+            g.plate(200, 152, 432, 134, 14, p);
+            bool ja_sel = (cfg.offline_direction == "ja->zh");
+            if (hov(HIT_PACK_EN_ZH)) g.rrect(201, 153, 430, 65, 13, p.hover, 0.55f);
+            if (hov(HIT_PACK_JA_ZH)) g.rrect(201, 219, 430, 66, 13, p.hover, 0.55f);
+
+            g.text(L"\x82F1\x8BED \x2192 \x4E2D\x6587", 218, 162, 200, 24, g.f_body, p.text);
+            g.text(L"NLLB-200 600M \x00B7 601 MB \x00B7 \x7CFB\x7EDF OCR", 218, 186, 280, 20, g.f_small, p.muted);
+            g.rrect(534, 172, 80, 26, 13, !ja_sel ? p.accent_soft : p.track, !ja_sel ? p.accent_soft_a : 1.f);
+            g.text(!ja_sel ? L"\x5F53\x524D\x9009\x7528" : L"\x70B9\x51FB\x9009\x7528", 534, 172, 80, 26, g.f_chip, !ja_sel ? p.accent : p.muted, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
+
+            g.br->SetColor(col(p.rim));
+            g.rt->DrawLine(D2D1::Point2F(218, 219), D2D1::Point2F(614, 219), g.br, 1.f);
+
+            g.text(L"\x65E5\x8BED \x2192 \x4E2D\x6587", 218, 229, 200, 24, g.f_body, p.text);
+            std::wstring jsub = has_bundled_ja_ocr_
+                ? L"89 MB \x00B7 \x5185\x7F6E PP-OCRv4 \x65E5\x8BED\x8BC6\x522B"
+                : L"89 MB \x00B7 \x9700\x65E5\x8BED OCR";
+            g.text(jsub, 218, 253, 290, 20, g.f_small, p.muted);
+            g.rrect(534, 239, 80, 26, 13, ja_sel ? p.accent_soft : p.track, ja_sel ? p.accent_soft_a : 1.f);
+            g.text(ja_sel ? L"\x5F53\x524D\x9009\x7528" : L"\x70B9\x51FB\x9009\x7528", 534, 239, 80, 26, g.f_chip, ja_sel ? p.accent : p.muted, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
+        }
+
+        if (!last_status_.empty() && last_status_ != "\xE5\xB0\xB1\xE7\xBB\xAA") {
+            g.text(utf8_to_wide(last_status_), 200, 390, 432, 24, g.f_small, last_status_err_ ? p.danger : p.accent);
         }
     }
-    pinfo += L"   OCR: ";
-    for (size_t i = 0; i < cached_ocr_langs_.size(); ++i) {
-        if (i > 0) pinfo += L", ";
-        pinfo += utf8_to_wide(cached_ocr_langs_[i]);
-    }
-    std::wstring pdir = cfg.packs_dir.empty() ? default_packs_dir() : utf8_to_wide(cfg.packs_dir);
-    bool bundled_ja = has_bundled_ocr("ja", pdir);
-    if (bundled_ja) {
-        if (!cached_ocr_langs_.empty()) pinfo += L", ";
-        pinfo += L"ja(\x5185\x7F6E)";
-    } else if (!has_ja_ocr_) {
-        pinfo += L" (\x7F3A\x65E5\x8BED)";
-    }
-    g.text(pinfo, 36, 586, 390, 20, g.f_small, HEX_VIOLET_TXT, 0.9f);
 
-    std::wstring cbtn = L"\x6E05\x7F13\x5B58 (" + std::to_wstring(service_.cache_size()) + L")";
-    g.rrect(434, 589, 90, 26, 8, is_hov(HIT_BTN_CLEAR_CACHE) ? HEX_ELEVATED_H : HEX_ELEVATED, 1.f, HEX_BORDER_HI, 0.8f, 1.f);
-    g.text(cbtn, 434, 589, 90, 26, g.f_badge, HEX_TEXT_2, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
+    // ============ TAB 2: PREFERENCES ============
+    if (active_tab_ == NAV_PREFS) {
+        g.plate(200, 96, 432, 218, 14, p);
+        struct Row { const wchar_t* t; const wchar_t* d; bool on; HitId id; };
+        Row rows[4] = {
+            {L"\x6EDA\x8F6E\x79D2\x9690", L"\x6ED1\x52A8\x9875\x9762\x77AC\x95F4\x6536\x8D77\x8BD1\x6587", cfg.dismiss_on_wheel, HIT_SW_WHEEL},
+            {L"\x70B9\x51FB\x7A7A\x767D\x9690\x85CF", L"\x70B9\x51FB\x5176\x4ED6\x4F4D\x7F6E\x7ACB\x523B\x5173\x95ED\x906E\x7F69", cfg.dismiss_on_click, HIT_SW_CLICK},
+            {L"\x5207\x6362\x7A97\x53E3\x9690\x85CF", L"\x79BB\x5F00\x5F53\x524D\x5E94\x7528\x81EA\x52A8\x6E05\x9664", cfg.dismiss_on_window_switch, HIT_SW_SWITCH},
+            {L"\x663E\x793A\x60AC\x6D6E\x7403", L"\x5728\x5C4F\x5E55\x8FB9\x7F18\x5E38\x9A7B\xFF0C\x968F\x65F6\x67E5\x770B\x72B6\x6001", cfg.show_bubble, HIT_SW_BUBBLE},
+        };
+        for (int i = 0; i < 4; ++i) {
+            float ry = 96.f + i * 54.5f;
+            if (i > 0) {
+                g.br->SetColor(col(p.rim));
+                g.rt->DrawLine(D2D1::Point2F(218, ry), D2D1::Point2F(614, ry), g.br, 1.f);
+            }
+            g.text(rows[i].t, 218, ry + 8, 220, 20, g.f_body, p.text);
+            g.text(rows[i].d, 218, ry + 28, 300, 18, g.f_small, p.muted);
+            g.draw_switch(574, ry + 16, rows[i].on, hov(rows[i].id), p);
+        }
 
-    g.text(utf8_to_wide(last_status_), 36, 608, 488, 22, g.f_small,
-           last_status_err_ ? HEX_DANGER : (busy_ ? HEX_VIOLET_TXT : HEX_MUTED));
+        // Material theme switcher plate
+        g.plate(200, 326, 432, 46, 12, p);
+        g.text(L"\x5916\x89C2\x6750\x8D28", 218, 326, 110, 46, g.f_body, p.text);
+        g.rrect(352, 331, 272, 36, 9, p.track, 1.f);
+        const char* tkeys[3] = {"mica", "obsidian", "paper"};
+        const wchar_t* tnames[3] = {L"\x96FE\x94F6\x78E8\x7802", L"\x9ED1\x66DC\x7CBE\x5DE5", L"\x4E9A\x9EBB\x7EB8\x611F"};
+        const HitId tids[3] = {HIT_THEME_MICA, HIT_THEME_OBSIDIAN, HIT_THEME_PAPER};
+        for (int i = 0; i < 3; ++i) {
+            float bx = 355.f + i * 90.f;
+            bool sel = (cfg.ui_theme == tkeys[i]);
+            if (sel) g.plate(bx, 334, 86, 30, 7, p, true);
+            else if (hov(tids[i])) g.rrect(bx, 334, 86, 30, 7, p.hover, 0.8f);
+            g.text(tnames[i], bx, 334, 86, 30, g.f_chip, sel ? p.text : p.muted, 1.f, DWRITE_TEXT_ALIGNMENT_CENTER);
+        }
+
+        // Compact OCR + cache footer line
+        std::wstring ocr_line = L"OCR\xFF1A";
+        for (size_t i = 0; i < cached_ocr_langs_.size(); ++i) {
+            if (i > 0) ocr_line += L" \x00B7 ";
+            ocr_line += utf8_to_wide(cached_ocr_langs_[i]);
+        }
+        if (has_bundled_ja_ocr_) ocr_line += L" \x00B7 ja(\x5185\x7F6E)";
+        g.text(ocr_line, 204, 390, 310, 26, g.f_small, p.muted);
+        std::wstring clr = L"\x6E05\x7A7A " + std::to_wstring(service_.cache_size()) + L" \x6761\x7F13\x5B58";
+        g.text(clr, 514, 390, 118, 26, g.f_small, hov(HIT_BTN_CLEAR_CACHE) ? p.accent : p.text_2, 1.f, DWRITE_TEXT_ALIGNMENT_TRAILING);
+    }
 
     HRESULT hr = g.rt->EndDraw();
     if (hr == D2DERR_RECREATE_TARGET) g.release_rt();
@@ -617,6 +930,20 @@ void SettingsWindow::show_lang_menu(bool is_source) {
     }
 }
 
+void SettingsWindow::show_offline_dir_menu() {
+    auto cfg = service_.config();
+    HMENU m = CreatePopupMenu();
+    AppendMenuW(m, MF_STRING | (cfg.offline_direction != "ja->zh" ? MF_CHECKED : 0), ID_OFFLINE_EN, L"\x82F1\x8BED \x2192 \x4E2D\x6587 (NLLB-200)");
+    AppendMenuW(m, MF_STRING | (cfg.offline_direction == "ja->zh" ? MF_CHECKED : 0), ID_OFFLINE_JA, L"\x65E5\x8BED \x2192 \x4E2D\x6587 (ja-zh)");
+    POINT pt{};
+    GetCursorPos(&pt);
+    UINT cmd = TrackPopupMenu(m, TPM_RETURNCMD | TPM_LEFTALIGN, pt.x, pt.y, 0, hwnd_, nullptr);
+    DestroyMenu(m);
+    if (cmd == ID_OFFLINE_EN) { cfg.offline_direction = "en->zh"; service_.set_config(cfg); }
+    else if (cmd == ID_OFFLINE_JA) { cfg.offline_direction = "ja->zh"; service_.set_config(cfg); }
+    InvalidateRect(hwnd_, nullptr, FALSE);
+}
+
 void SettingsWindow::on_click(HitId id) {
     auto cfg = service_.config();
     pull_edits_into_config(cfg);
@@ -629,30 +956,64 @@ void SettingsWindow::on_click(HitId id) {
         set_edit_text(edit_url_, p.base_url);
         set_edit_text(edit_model_, p.model);
         SetFocus(edit_key_);
-        last_status_ = std::string("\xE5\xB7\xB2\xE5\x88\x87\xE6\x8D\xA2\xE5\x88\xB0 ") + p.name + "\xEF\xBC\x8C\xE8\xAF\xB7\xE7\xB2\x98\xE8\xB4\xB4 API Key";
+        last_status_ = std::string("\xE5\xB7\xB2\xE5\x88\x87\xE6\x8D\xA2\xE5\x88\xB0 ") + p.name;
         last_status_err_ = false;
         InvalidateRect(hwnd_, nullptr, FALSE);
         return;
     }
 
+    auto set_theme = [&](const char* t) {
+        cfg.ui_theme = t;
+        service_.set_config(cfg);
+        apply_dwm_theme();
+        refresh_edit_brush();
+        bubble_.set_theme(cfg.ui_theme);
+    };
+
     switch (id) {
-        case HIT_BTN_FULL: trigger_fullscreen(); break;
-        case HIT_BTN_REGION: trigger_region(); break;
-        case HIT_BTN_CLEAR: clear_overlay("btn"); break;
-        case HIT_TAB_OFFLINE: cfg.engine = EngineMode::Offline; service_.set_config(cfg); break;
-        case HIT_TAB_ONLINE: cfg.engine = EngineMode::Online; service_.set_config(cfg); break;
-        case HIT_DIR_EN_ZH: cfg.offline_direction = "en->zh"; service_.set_config(cfg); break;
-        case HIT_DIR_JA_ZH: cfg.offline_direction = "ja->zh"; service_.set_config(cfg); break;
-        case HIT_DD_SRC: show_lang_menu(true); return;
-        case HIT_DD_DST: show_lang_menu(false); return;
+        case HIT_NAV_OVERVIEW: active_tab_ = NAV_OVERVIEW; update_edit_visibility(); return;
+        case HIT_NAV_ENGINE: active_tab_ = NAV_ENGINE; update_edit_visibility(); return;
+        case HIT_NAV_PREFS: active_tab_ = NAV_PREFS; update_edit_visibility(); return;
+        case HIT_LINK_ENGINE: active_tab_ = NAV_ENGINE; update_edit_visibility(); return;
+        case HIT_BTN_FULL:
+            if (busy_ || overlay_.is_visible()) clear_overlay("btn_cancel");
+            else trigger_fullscreen();
+            return;
+        case HIT_BTN_REGION: trigger_region(); return;
+        case HIT_SRC_LANG:
+            if (cfg.engine == EngineMode::Online) show_lang_menu(true);
+            else show_offline_dir_menu();
+            return;
+        case HIT_DST_LANG:
+            if (cfg.engine == EngineMode::Online) show_lang_menu(false);
+            return;
         case HIT_BTN_SWAP:
-            if (cfg.online_source == "auto") {
-                last_status_ = "\xE8\xAF\xB7\xE5\x85\x88\xE9\x80\x89\xE6\x8B\xA9\xE5\x85\xB7\xE4\xBD\x93\xE6\xBA\x90\xE8\xAF\xAD\xE8\xA8\x80\xE5\x86\x8D\xE4\xBA\x92\xE6\x8D\xA2";
-                last_status_err_ = false;
-            } else {
+            if (cfg.engine == EngineMode::Online && cfg.online_source != "auto") {
                 std::swap(cfg.online_source, cfg.online_target);
                 service_.set_config(cfg);
             }
+            break;
+        case HIT_SEG_ONLINE:
+            cfg.engine = EngineMode::Online;
+            service_.set_config(cfg);
+            update_edit_visibility();
+            return;
+        case HIT_SEG_OFFLINE:
+            cfg.engine = EngineMode::Offline;
+            service_.set_config(cfg);
+            update_edit_visibility();
+            return;
+        case HIT_TOGGLE_ADVANCED:
+            show_advanced_api_ = !show_advanced_api_;
+            update_edit_visibility();
+            return;
+        case HIT_PACK_EN_ZH:
+            cfg.offline_direction = "en->zh";
+            service_.set_config(cfg);
+            break;
+        case HIT_PACK_JA_ZH:
+            cfg.offline_direction = "ja->zh";
+            service_.set_config(cfg);
             break;
         case HIT_BTN_SAVE_API:
             service_.set_config(cfg);
@@ -675,10 +1036,14 @@ void SettingsWindow::on_click(HitId id) {
             hooks_.set_enabled(cfg.dismiss_on_wheel, cfg.dismiss_on_click, cfg.dismiss_on_window_switch);
             break;
         case HIT_SW_BUBBLE:
+        case HIT_SW_BUBBLE_QUICK:
             cfg.show_bubble = !cfg.show_bubble;
             service_.set_config(cfg);
             bubble_.set_visible(cfg.show_bubble);
             break;
+        case HIT_THEME_MICA: set_theme("mica"); break;
+        case HIT_THEME_OBSIDIAN: set_theme("obsidian"); break;
+        case HIT_THEME_PAPER: set_theme("paper"); break;
         case HIT_BTN_CLEAR_CACHE:
             service_.clear_cache();
             last_status_ = "\xE7\xBC\x93\xE5\xAD\x98\xE5\xB7\xB2\xE6\xB8\x85\xE7\xA9\xBA";
@@ -702,7 +1067,7 @@ void SettingsWindow::add_tray_icon() {
     nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
     nid.uCallbackMessage = WM_TRAY;
     nid.hIcon = icon_;
-    wcscpy_s(nid.szTip, L"ScreenLens v2 (Alt+Q / Alt+W)");
+    wcscpy_s(nid.szTip, L"ScreenLens v0.2.1 (Alt+Q / Alt+W)");
     tray_added_ = Shell_NotifyIconW(NIM_ADD, &nid) == TRUE;
 }
 
@@ -816,8 +1181,8 @@ LRESULT CALLBACK SettingsWindow::wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LP
             return 0;
         case WM_CTLCOLOREDIT: {
             HDC hdc = reinterpret_cast<HDC>(wParam);
-            SetTextColor(hdc, RGB(241, 245, 249));
-            SetBkColor(hdc, RGB(11, 17, 28));
+            SetTextColor(hdc, self->edit_text_rgb_);
+            SetBkColor(hdc, self->edit_bg_rgb_);
             return reinterpret_cast<LRESULT>(self->edit_bg_brush_);
         }
         case WM_MOUSEMOVE: {

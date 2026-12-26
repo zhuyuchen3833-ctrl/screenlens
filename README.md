@@ -1,8 +1,8 @@
-# ScreenLens v2 Desktop (Windows C++20)
+# ScreenLens Desktop v0.2.1 (Windows C++20)
 
-ScreenLens 的 Windows 原生桌面版：屏幕原位半透明磨砂玻璃翻译器，支持**单击开关悬浮球**、**双轨离线 OCR（内置 PP-OCRv4 + Windows OCR 回退）**、**本地 CTranslate2 int8 离线翻译**与**流式在线 AI 翻译**。
+ScreenLens 的 Windows 原生桌面版：屏幕原位半透明磨砂玻璃翻译器，支持**单击开关悬浮球**、**三套精工材质皮肤（雾银磨砂 / 黑曜精工 / 亚麻纸感）**、**双轨离线 OCR（内置 PP-OCRv4 + Windows OCR 回退）**、**本地 CTranslate2 int8 离线翻译**与**流式在线 AI 翻译**。
 
-> Android v2 源码与 APK 发布见仓库 `v2` 分支与 `v2.0.0` Release；Android v1 保留在 `main` 分支。
+> Android 源码与 APK 发布见仓库 `v2` 分支与 `v0.2.1` Release；早期 Android v1 保留在 `main` 分支。
 
 ## 核心特性
 
@@ -30,11 +30,11 @@ ScreenLens 的 Windows 原生桌面版：屏幕原位半透明磨砂玻璃翻译
 
 ## Release 下载与目录结构
 
-在 GitHub Release **`desktop-v2.0.0`** 下载：
+在 GitHub Release **`desktop-v0.2.1`** 下载：
 
-1. **`ScreenLens-Desktop-2.0.0-win64.zip`**（必选，本体 + ONNX Runtime + 共享 `packs/ocr-common/det.onnx`，解压即用在线翻译）
-2. **`ja-zh-win64.zip`**（可选，解压后放入 `packs/`，包含日→中离线翻译模型 **+ 内置日语 PP-OCRv4 模型与字典**）
-3. **`nllb-200-en-zh-win64.zip`**（可选，解压后放入 `packs/`，包含英→中 `NLLB-200-600M int8` 离线模型）
+1. **`ScreenLens-Desktop-0.2.1-win64.zip`**（必选，本体 + ONNX Runtime + 共享 `packs/ocr-common/det.onnx`，解压即用在线翻译）
+2. **`ja-zh-win64.zip`**（可选，位于 `desktop-v2.0.0` Release，解压放入 `packs/`，包含日→中离线翻译模型 **+ 内置日语 PP-OCRv4 模型与字典**）
+3. **`nllb-200-en-zh-win64.zip`**（可选，位于 `desktop-v2.0.0` Release，解压放入 `packs/`，包含英→中 `NLLB-200-600M int8` 离线模型）
 
 解压后目录结构：
 

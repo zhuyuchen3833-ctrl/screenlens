@@ -4,6 +4,7 @@
 #endif
 #include <windows.h>
 #include <functional>
+#include <string>
 
 namespace sl {
 
@@ -20,6 +21,7 @@ public:
                 std::function<void(int, int)> on_moved);
     void set_visible(bool visible);
     void set_active(bool active);
+    void set_theme(const std::string& theme); // "mica" | "obsidian" | "paper"
     bool is_visible() const { return visible_; }
     HWND hwnd() const { return hwnd_; }
 
@@ -28,7 +30,7 @@ private:
     void render();
 
     HWND hwnd_ = nullptr;
-    int size_px_ = 52;
+    int size_px_ = 56;
     int dpi_ = 96;
     bool visible_ = false;
     bool active_ = false;
@@ -36,6 +38,7 @@ private:
     bool tracking_ = false;
     bool dragging_ = false;
     bool down_ = false;
+    std::string theme_ = "mica";
     POINT down_screen_{};
     POINT start_win_{};
 

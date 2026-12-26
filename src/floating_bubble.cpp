@@ -9,6 +9,12 @@ namespace sl {
 
 static constexpr const wchar_t* kBubbleClass = L"ScreenLensV2Bubble";
 
+static inline D2D1_COLOR_F bcol(uint32_t rgb, float a = 1.f) {
+    return D2D1::ColorF(((rgb >> 16) & 0xFF) / 255.f,
+                        ((rgb >> 8) & 0xFF) / 255.f,
+                        (rgb & 0xFF) / 255.f, a);
+}
+
 struct FloatingBubble::Impl {
     ID2D1Factory* d2d = nullptr;
     ID2D1DCRenderTarget* rt = nullptr;
@@ -66,7 +72,7 @@ bool FloatingBubble::create(HINSTANCE hInst, int x, int y,
 
     UINT dpi = GetDpiForSystem();
     dpi_ = (dpi >= 72) ? static_cast<int>(dpi) : 96;
-    size_px_ = MulDiv(56, dpi_, 96);
+    size_px_ = MulDiv(62, dpi_, 96);
 
     int sw = GetSystemMetrics(SM_CXSCREEN);
     int sh = GetSystemMetrics(SM_CYSCREEN);
@@ -105,6 +111,13 @@ void FloatingBubble::set_active(bool active) {
     if (visible_) render();
 }
 
+void FloatingBubble::set_theme(const std::string& theme) {
+    std::string next = (theme == "obsidian" || theme == "paper") ? theme : "mica";
+    if (theme_ == next) return;
+    theme_ = next;
+    if (hwnd_) render();
+}
+
 void FloatingBubble::render() {
     if (!hwnd_ || !impl_->ensure()) return;
     int s = size_px_;
@@ -130,6 +143,30 @@ void FloatingBubble::render() {
     HGDIOBJ old = SelectObject(hdcMem, hbm);
     memset(bits, 0, static_cast<size_t>(s) * s * 4);
 
+    // Match the 3 signature material themes from the redesigned desktop panel
+    uint32_t body_hex = 0xFFFFFF;
+    uint32_t ink_hex = 0x12151A;
+    uint32_t idle_ring = 0x0F766E;
+    uint32_t act_ring = 0x4F46E5;
+    float body_alpha = (hover_ || down_) ? 0.96f : 0.88f;
+    float spec_alpha = 0.65f;
+
+    if (theme_ == "obsidian") {
+        body_hex = 0x14171D;
+        ink_hex = 0xF3F4F6;
+        idle_ring = 0x2DD4BF;
+        act_ring = 0xA5B4FC;
+        body_alpha = (hover_ || down_) ? 0.96f : 0.88f;
+        spec_alpha = 0.24f;
+    } else if (theme_ == "paper") {
+        body_hex = 0xFFFDF8;
+        ink_hex = 0x1F1B17;
+        idle_ring = 0x1D5C55;
+        act_ring = 0xA35A1D;
+        body_alpha = (hover_ || down_) ? 0.98f : 0.92f;
+        spec_alpha = 0.72f;
+    }
+
     RECT bind_rc{0, 0, s, s};
     if (SUCCEEDED(impl_->rt->BindDC(hdcMem, &bind_rc))) {
         impl_->rt->BeginDraw();
@@ -137,43 +174,47 @@ void FloatingBubble::render() {
 
         float cx = s * 0.5f;
         float cy = s * 0.5f;
-        float r = s * 0.42f;
-        float u = s / 56.f;
+        float u = s / 62.f;
+        float r = 22.f * u;
 
-        // Soft drop shadow
-        impl_->br->SetColor(D2D1::ColorF(0.f, 0.f, 0.f, 0.32f));
-        impl_->rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy + 2.f * u), r + 1.5f * u, r + 1.5f * u), impl_->br);
+        // Soft multi-layer ambient shadow
+        impl_->br->SetColor(bcol(0x000000, 0.14f));
+        impl_->rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy + 3.2f * u), r + 4.5f * u, r + 4.5f * u), impl_->br);
+        impl_->br->SetColor(bcol(0x000000, 0.20f));
+        impl_->rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy + 2.0f * u), r + 2.0f * u, r + 2.0f * u), impl_->br);
 
-        // Translucent obsidian circle (#0B1019)
-        float bg_a = (hover_ || down_) ? 0.96f : 0.88f;
-        impl_->br->SetColor(D2D1::ColorF(11 / 255.f, 16 / 255.f, 25 / 255.f, bg_a));
+        // Soft outer halo ring (always delicate, stronger on hover/active)
+        uint32_t ring_hex = active_ ? act_ring : idle_ring;
+        float halo_a = active_ ? 0.22f : ((hover_ || down_) ? 0.18f : 0.10f);
+        impl_->br->SetColor(bcol(ring_hex, halo_a));
+        impl_->rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), r + 4.2f * u, r + 4.2f * u), impl_->br);
+
+        // Main sculpted frosted disc
+        impl_->br->SetColor(bcol(body_hex, body_alpha));
         impl_->rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), r, r), impl_->br);
 
-        // Subtle outer glow when hovered/pressed/active
-        if (hover_ || down_ || active_) {
-            impl_->br->SetColor(active_
-                ? D2D1::ColorF(139 / 255.f, 124 / 255.f, 1.f, 0.38f)
-                : D2D1::ColorF(59 / 255.f, 224 / 255.f, 206 / 255.f, down_ ? 0.48f : 0.28f));
-            impl_->rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), r + 1.5f * u, r + 1.5f * u), impl_->br, 2.5f * u);
-        }
+        // Specular top-edge inner sheen
+        impl_->br->SetColor(bcol(0xFFFFFF, spec_alpha));
+        impl_->rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy + 0.6f * u), r - 1.2f * u, r - 1.2f * u), impl_->br, 0.9f * u);
 
-        // Crisp outer ring: cyan when idle, violet when translating/showing
-        impl_->br->SetColor(active_
-            ? D2D1::ColorF(139 / 255.f, 124 / 255.f, 1.f, 0.96f)
-            : D2D1::ColorF(59 / 255.f, 224 / 255.f, 206 / 255.f, 0.92f));
-        impl_->rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), r, r), impl_->br, (active_ ? 2.4f : 2.f) * u);
+        // Crisp precision outer ring
+        impl_->br->SetColor(bcol(ring_hex, active_ ? 0.98f : 0.90f));
+        impl_->rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), r, r), impl_->br, (active_ ? 2.0f : 1.6f) * u);
 
-        // Inner ScreenLens lens ring (#3BE0CE)
-        float lr = r * 0.35f;
-        impl_->br->SetColor(D2D1::ColorF(59 / 255.f, 224 / 255.f, 206 / 255.f, 1.f));
-        impl_->rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), lr, lr), impl_->br, 2.5f * u);
+        // Center ScreenLens lens glyph (calm high-contrast ink + accent dashes)
+        float lr = 4.6f * u;
+        impl_->br->SetColor(bcol(ink_hex, 0.95f));
+        impl_->rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), lr, lr), impl_->br, 2.0f * u);
 
-        // Violet scan dashes (#8B7CFF)
-        impl_->br->SetColor(D2D1::ColorF(139 / 255.f, 124 / 255.f, 1.f, 1.f));
-        float gap = lr + 3.f * u;
-        float out_x = r * 0.72f;
-        impl_->rt->DrawLine(D2D1::Point2F(cx - out_x, cy), D2D1::Point2F(cx - gap, cy), impl_->br, 2.2f * u);
-        impl_->rt->DrawLine(D2D1::Point2F(cx + gap, cy), D2D1::Point2F(cx + out_x, cy), impl_->br, 2.2f * u);
+        impl_->br->SetColor(bcol(ring_hex, 1.f));
+        float gap = lr + 3.0f * u;
+        float out_x = 12.6f * u;
+        ID2D1StrokeStyle* cap = nullptr;
+        D2D1_STROKE_STYLE_PROPERTIES sp = D2D1::StrokeStyleProperties(D2D1_CAP_STYLE_ROUND, D2D1_CAP_STYLE_ROUND);
+        impl_->d2d->CreateStrokeStyle(sp, nullptr, 0, &cap);
+        impl_->rt->DrawLine(D2D1::Point2F(cx - out_x, cy), D2D1::Point2F(cx - gap, cy), impl_->br, 2.2f * u, cap);
+        impl_->rt->DrawLine(D2D1::Point2F(cx + gap, cy), D2D1::Point2F(cx + out_x, cy), impl_->br, 2.2f * u, cap);
+        if (cap) cap->Release();
 
         if (impl_->rt->EndDraw() == D2DERR_RECREATE_TARGET) impl_->release_rt();
     }
