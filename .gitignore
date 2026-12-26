@@ -1,0 +1,36 @@
+# Build outputs
+build/
+build-*/
+out/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+*.ninja
+.ninja_*
+
+# Runtime binaries & debug symbols
+*.exe
+*.dll
+*.lib
+*.obj
+*.pdb
+*.ilk
+*.exp
+
+# Local models, third-party downloads & dumps
+third_party/
+models/
+packs/
+dumps/
+*.onnx
+*.zip
+*.bin
+*.spm
+*.model
+
+# Local user config & logs
+config.ini
+*.log
+.vs/
+.vscode/
+__pycache__/
